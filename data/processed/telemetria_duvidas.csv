@@ -5,3 +5,13 @@ data,bairro,item,veredito,risco_contaminacao
 2026-11-26 14:19:51,Cônego,Embalagem longa vida (Tetra Pak),Vai para o PEV,Médio
 2026-11-26 14:19:51,Lumiar,Óleo de cozinha usado,Logística Reversa Especial,Alto
 2026-11-26 14:19:51,Centro,Retalho têxtil / sobra de confecção / moda íntima,Logística Reversa Especial,Alto
+2026-11-26 18:46:47,Centro,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-26 18:51:00,Não informado,Retalho têxtil / sobra de confecção / moda íntima,Logística Reversa Especial,Alto
+2026-11-26 18:51:08,Não informado,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-26 18:51:12,Não informado,Isopor limpo (eletrodoméstico ou bandeja limpa),Vai para o PEV,Médio
+2026-11-26 18:51:21,Não informado,Vidro quebrado (garrafa ou pote quebrado),Não vai — Rejeito,Crítico — Segurança dos Triadores
+2026-11-26 18:51:24,Não informado,Embalagem longa vida (Tetra Pak),Vai para o PEV,Médio
+2026-11-26 18:51:32,Nova Suíça,Retalho têxtil / sobra de confecção / moda íntima,Logística Reversa Especial,Alto
+2026-11-26 18:51:36,Nova Suíça,Embalagem longa vida (Tetra Pak),Vai para o PEV,Médio
+2026-11-26 18:51:53,Nova Suíça,Copo descartável plástico limpo,Vai para o PEV,Baixo
+2026-11-26 18:52:16,Nova Suíça,"Papel branco, caderno, jornal ou revista",Vai para o PEV,Baixo

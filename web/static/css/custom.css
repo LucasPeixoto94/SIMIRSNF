@@ -1,0 +1,167 @@
+:root {
+  --civic-green: #15803d;
+  --civic-green-dark: #166534;
+  --civic-bg: #f8fafc;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--civic-bg);
+  color: #0f172a;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* Full-bleed map height accounting for 56px topbar (and 64px mobile bottom nav) */
+.map-stage {
+  height: calc(100vh - 56px - 64px);
+  min-height: 460px;
+}
+
+@media (min-width: 768px) {
+  .map-stage {
+    height: calc(100vh - 56px);
+  }
+}
+
+/* Clean neutral tone for OpenStreetMap tiles without affecting pin colors */
+.leaflet-tile-pane {
+  filter: saturate(0.42) brightness(1.04) contrast(0.96);
+}
+
+/* Custom Leaflet pin markers */
+.simirs-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.simirs-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+  border: 2.5px solid #ffffff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.simirs-pin:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32);
+}
+
+.simirs-pin-eco {
+  width: 34px;
+  height: 34px;
+  background: #15803d;
+  font-size: 11px;
+}
+
+.simirs-pin-pev {
+  width: 28px;
+  height: 28px;
+  background: #2563eb;
+  font-size: 10px;
+}
+
+.simirs-pin-restricted {
+  background: #64748b;
+}
+
+.simirs-pin-usina {
+  width: 38px;
+  height: 38px;
+  background: #991b1b;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.simirs-pin-suggestion {
+  width: 32px;
+  height: 32px;
+  background: #7c3aed;
+  font-size: 11px;
+}
+
+.simirs-status-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+}
+
+/* Smooth slide-over drawer / mobile bottom sheet */
+.point-drawer {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.point-drawer.drawer-closed {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+@media (min-width: 768px) {
+  .point-drawer.drawer-closed {
+    transform: translateX(110%);
+  }
+}
+
+/* Custom range slider */
+input[type="range"].civic-slider {
+  accent-color: #15803d;
+}
+
+/* Subtle custom scrollbars */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+/* Clean tooltip hover */
+.kpi-tip {
+  position: relative;
+}
+.kpi-tip .kpi-tip-text {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  position: absolute;
+  z-index: 60;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+}
+.kpi-tip:hover .kpi-tip-text,
+.kpi-tip:focus .kpi-tip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Details accordion chevron */
+details summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .accordion-chevron {
+  transform: rotate(180deg);
+}

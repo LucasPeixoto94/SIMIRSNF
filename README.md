@@ -23,10 +23,13 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m src.etl.enrich_pevs
 .\.venv\Scripts\python.exe -m src.ai.spatial_optimizer
 
-# 4. Rodar suíte de testes automatizados
-.\.venv\Scripts\pytest.exe -v tests/test_observatorio.py
+# 4. Rodar suíte completa de testes automatizados
+.\.venv\Scripts\pytest.exe -v tests/test_observatorio.py tests/test_api.py
 
-# 5. Iniciar a aplicação Streamlit
+# 5. Iniciar a aplicação Web Moderna (FastAPI + Leaflet + Chart.js — Recomendado)
+.\.venv\Scripts\uvicorn.exe web.api:app --host 127.0.0.1 --port 8000
+
+# (Alternativa Legada) Iniciar interface em Streamlit
 .\.venv\Scripts\streamlit.exe run app/main.py
 ```
 

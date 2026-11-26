@@ -10,7 +10,13 @@ requests>=2.32.0
 scikit-learn>=1.5.0
 google-genai>=1.0.0
 
-# Interface Pública e Compartilhamento
+# Interface Web Moderna (FastAPI + SPA)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+
+# Interface Pública Legada (Streamlit) e Compartilhamento
 streamlit>=1.38.0,<1.45.0
 folium>=0.17.0
 streamlit-folium>=0.22.0
