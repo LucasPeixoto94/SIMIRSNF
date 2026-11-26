@@ -1,0 +1,23 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: simirs_nf_postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-simirs_nova_friburgo}
+      POSTGRES_USER: ${POSTGRES_USER:-simirs_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simirs_local_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - simirs_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-simirs_user} -d ${POSTGRES_DB:-simirs_nova_friburgo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  simirs_pgdata:
+    driver: local

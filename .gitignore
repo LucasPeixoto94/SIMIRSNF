@@ -1,0 +1,26 @@
+# Ambientes virtuais e caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Segredos e variáveis locais
+.env
+*.local
+
+# Arquivos de sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Garantir rastreamento explícito das bases portáteis (File-First)
+!data/
+!data/raw/
+!data/raw/**
+!data/processed/
+!data/processed/**
