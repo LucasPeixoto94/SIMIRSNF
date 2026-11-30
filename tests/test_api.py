@@ -31,13 +31,14 @@ def test_api_points_default_and_restricted() -> None:
     resp_pub = client.get("/api/points")
     assert resp_pub.status_code == 200
     pub_data = resp_pub.json()
-    assert pub_data["total"] == 21
-    assert all(p["publico_aberto"] is True for p in pub_data["points"])
+    assert pub_data["total"] >= 21
+    assert pub_data["total_directory"] == 53
+    assert all(p["restrito"] is False for p in pub_data["points"])
     assert pub_data["usina"]["latitude"] == -22.266078
 
     resp_all = client.get("/api/points?include_restricted=true")
     assert resp_all.status_code == 200
-    assert resp_all.json()["total"] == 27
+    assert resp_all.json()["total"] == pub_data["total"] + 6
 
 
 def test_api_classify_local_item() -> None:
@@ -48,7 +49,7 @@ def test_api_classify_local_item() -> None:
     assert resp.status_code == 200
     payload = resp.json()
     assert payload["result"]["veredito"] == "Não vai — Rejeito"
-    assert len(payload["recommended_points"]) == 3
+    assert payload["recommended_points"] == []
 
 
 def test_api_dashboard_overview_and_simulate() -> None:

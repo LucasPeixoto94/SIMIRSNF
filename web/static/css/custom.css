@@ -1,43 +1,67 @@
 :root {
-  --civic-green: #15803d;
-  --civic-green-dark: #166534;
-  --civic-bg: #f8fafc;
+  --surface-page: #ffffff;
+  --surface-subtle: #f8fafc;
+  --ink-primary: #0f172a;
+  --ink-muted: #475569;
+  --accent-civic: #15803d;
+  --accent-civic-hover: #166534;
+  --border-subtle: #e2e8f0;
+  --text-heading: 1.5rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--civic-bg);
-  color: #0f172a;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
 }
 
-h1, h2, h3, h4, .font-display {
+h1, h2, h3, .font-display {
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
-/* Full-bleed map height accounting for 56px topbar (and 64px mobile bottom nav) */
-.map-stage {
-  height: calc(100vh - 56px - 64px);
-  min-height: 460px;
+.hero-title {
+  font-size: clamp(2.15rem, 5vw, 3.65rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
 }
 
-@media (min-width: 768px) {
-  .map-stage {
-    height: calc(100vh - 56px);
-  }
+.section-heading {
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-/* Clean neutral tone for OpenStreetMap tiles without affecting pin colors */
+/* Header subtle surface separation on scroll */
+.site-header {
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05);
+}
+
+/* Clean neutral tone for free OpenStreetMap tiles (Positron-like visual without API key) */
 .leaflet-tile-pane {
-  filter: saturate(0.42) brightness(1.04) contrast(0.96);
+  filter: saturate(0.35) brightness(1.05) contrast(0.94);
 }
 
-/* Custom Leaflet pin markers */
+/* Custom Leaflet pins */
 .simirs-pin-wrapper {
   background: transparent;
   border: none;
 }
 
-.simirs-pin {
+.pin-marker {
   position: relative;
   display: flex;
   align-items: center;
@@ -45,68 +69,98 @@ h1, h2, h3, h4, .font-display {
   border-radius: 9999px;
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
   border: 2.5px solid #ffffff;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.simirs-pin:hover {
+.pin-marker:hover {
   transform: scale(1.12);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32);
 }
 
-.simirs-pin-eco {
+.pin-eco {
   width: 34px;
   height: 34px;
   background: #15803d;
   font-size: 11px;
 }
 
-.simirs-pin-pev {
-  width: 28px;
-  height: 28px;
+.pin-reee {
+  width: 32px;
+  height: 32px;
   background: #2563eb;
+  font-size: 11px;
+}
+
+.pin-vidro {
+  width: 34px;
+  height: 34px;
+  background: #0d9488;
+  font-size: 11px;
+}
+
+.pin-lamp {
+  width: 32px;
+  height: 32px;
+  background: #d97706;
+  font-size: 11px;
+}
+
+.pin-org {
+  width: 32px;
+  height: 32px;
+  background: #65a30d;
+  font-size: 11px;
+}
+
+.pin-coop {
+  width: 30px;
+  height: 30px;
+  background: #475569;
+  font-size: 11px;
+}
+
+/* PEV 1000L sob atenção: visual claramente distinto (borda âmbar) */
+.pin-pev-attention {
+  width: 26px;
+  height: 26px;
+  background: #ffffff;
+  color: #b45309;
+  border: 2.5px solid #f59e0b;
   font-size: 10px;
 }
 
-.simirs-pin-restricted {
-  background: #64748b;
+.pin-restricted {
+  width: 24px;
+  height: 24px;
+  background: #94a3b8;
+  font-size: 10px;
 }
 
-.simirs-pin-usina {
+.pin-usina {
   width: 38px;
   height: 38px;
   background: #991b1b;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 10px;
 }
 
-.simirs-pin-suggestion {
+.pin-suggestion {
   width: 32px;
   height: 32px;
   background: #7c3aed;
   font-size: 11px;
 }
 
-.simirs-status-dot {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 11px;
-  height: 11px;
-  border-radius: 9999px;
-  border: 2px solid #ffffff;
-}
-
-/* Smooth slide-over drawer / mobile bottom sheet */
+/* Slide-over drawer / mobile bottom sheet */
 .point-drawer {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .point-drawer.drawer-closed {
   pointer-events: none;
   opacity: 0;
-  transform: translateY(100%);
+  transform: translateY(105%);
 }
 
 @media (min-width: 768px) {
@@ -115,12 +169,11 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
-/* Custom range slider */
+/* Range slider */
 input[type="range"].civic-slider {
   accent-color: #15803d;
 }
 
-/* Subtle custom scrollbars */
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -130,38 +183,21 @@ input[type="range"].civic-slider {
   border-radius: 9999px;
 }
 
-/* Clean tooltip hover */
-.kpi-tip {
-  position: relative;
-}
-.kpi-tip .kpi-tip-text {
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  position: absolute;
-  z-index: 60;
-  bottom: calc(100% + 8px);
-  right: 0;
-  width: 240px;
-  background: #0f172a;
-  color: #f8fafc;
-  font-size: 12px;
-  line-height: 1.4;
-  padding: 8px 10px;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
-  pointer-events: none;
-}
-.kpi-tip:hover .kpi-tip-text,
-.kpi-tip:focus .kpi-tip-text {
-  visibility: visible;
-  opacity: 1;
-}
-
-/* Details accordion chevron */
 details summary::-webkit-details-marker {
   display: none;
 }
 details[open] .accordion-chevron {
   transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .site-header,
+  .pin-marker,
+  .point-drawer,
+  .accordion-chevron {
+    transition: none;
+  }
 }
