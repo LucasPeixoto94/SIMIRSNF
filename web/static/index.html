@@ -36,7 +36,7 @@
 </head>
 <body class="bg-white text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- SEÇÃO 0: NAVBAR FIXA ENXUTA (60px) -->
+  <!-- NAVBAR FIXA ENXUTA (60px) -->
   <header id="site-header" class="site-header fixed top-0 inset-x-0 z-[1000] h-[60px] bg-white/80 backdrop-blur border-b border-transparent">
     <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
       <a href="#perguntar" class="flex items-center gap-2.5 shrink-0">
@@ -51,6 +51,7 @@
       <nav class="hidden md:flex items-center gap-6 text-[14px] font-medium text-slate-600" aria-label="Navegação principal">
         <a href="#perguntar" class="hover:text-slate-900 transition-colors">Perguntar à IA</a>
         <a href="#mapa" class="hover:text-slate-900 transition-colors">Mapa de Pontos</a>
+        <a href="#perfis" class="hover:text-slate-900 transition-colors">Para Toda a Cidade</a>
         <a href="#iniciativas" class="hover:text-slate-900 transition-colors">Iniciativas Locais</a>
       </nav>
 
@@ -62,24 +63,29 @@
   </header>
 
   <main>
-    <!-- SEÇÃO 1: HERO + AGENTE TIRA-DÚVIDAS (ACIMA DA DOBRA — ESTILO SCRAPP) -->
-    <section id="perguntar" class="pt-28 pb-16 sm:pt-36 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-emerald-50/55 via-white to-white">
+    <!-- SEÇÃO 1: HERO + AGENTE TIRA-DÚVIDAS COM AUTOCOMPLETE + FAIXA DE FONTES -->
+    <section id="perguntar" class="pt-28 pb-14 sm:pt-36 sm:pb-20 px-4 sm:px-6 bg-gradient-to-b from-emerald-50/55 via-white to-white">
       <div class="max-w-3xl mx-auto text-center">
         <h1 class="hero-title font-display font-extrabold text-slate-900">
           Saiba o que fazer com seu resíduo em Nova Friburgo.
         </h1>
         <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Consulte como separar e encontre pontos reais para recicláveis, eletrônicos, vidro, lâmpadas e remédios.
+          Consulte como separar peça por peça e encontre pontos reais para recicláveis, eletrônicos, vidro, lâmpadas e remédios.
         </p>
 
-        <!-- Buscador amplo e limpo -->
-        <form id="ask-form" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-[0_12px_36px_rgba(15,23,42,0.06)] p-2.5 sm:p-3 text-left">
+        <!-- Buscador amplo com autocomplete instantâneo -->
+        <form id="ask-form" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-[0_12px_36px_rgba(15,23,42,0.06)] p-2.5 sm:p-3 text-left" autocomplete="off">
           <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
             <div class="relative flex-1">
-              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               <input id="ask-query" type="text"
-                placeholder="Digite o item. Ex: vidro, celular velho, caixa de pizza, óleo de cozinha"
+                placeholder="Digite o item. Ex: caixa de pizza, vidro, celular velho, óleo de cozinha"
+                aria-autocomplete="list" aria-controls="ask-autocomplete"
                 class="w-full pl-11 pr-3 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700 focus:bg-white transition-colors" />
+              <!-- Dropdown de sugestões instantâneas -->
+              <ul id="ask-autocomplete" role="listbox"
+                class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-64 overflow-y-auto thin-scroll divide-y divide-slate-100">
+              </ul>
             </div>
 
             <div class="flex items-center gap-2">
@@ -110,7 +116,7 @@
           </div>
         </form>
 
-        <!-- Chips clicáveis interativos -->
+        <!-- Chips clicáveis rápidos -->
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" data-ask-chip="Garrafa de vidro" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Vidro</button>
           <button type="button" data-ask-chip="Celular velho ou cabo USB" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Celular / Cabo</button>
@@ -121,28 +127,93 @@
           <button type="button" data-ask-chip="Isopor" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Isopor</button>
         </div>
 
-        <!-- Cartão de Resposta da IA -->
+        <!-- Cartão de Resposta da IA (com guia peça a peça e feedback de demanda reprimida) -->
         <div id="ask-result" class="hidden mt-8 text-left"></div>
+
+        <!-- Faixa discreta de credibilidade das fontes verificadas -->
+        <div class="mt-10 pt-6 border-t border-slate-200/70">
+          <p class="text-[13px] text-slate-500">
+            Dados unificados e auditados de
+            <span class="font-semibold text-slate-700">Base EBMA</span> ·
+            <span class="font-semibold text-slate-700">PMGIRS / FIPE 2024</span> ·
+            <span class="font-semibold text-slate-700">Reciclotron UFF</span> ·
+            <span class="font-semibold text-slate-700">SustentARP</span> ·
+            <span class="font-semibold text-slate-700">Sistema Reciclus</span> ·
+            <span class="font-semibold text-slate-700">IBGE</span>
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- SEÇÃO 2: MAPA INTERATIVO POR TIPO DE RESÍDUO -->
-    <section id="mapa" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-y border-slate-200/80">
+    <!-- SEÇÃO 2: FAIXA EDITORIAL VERDE-FLORESTA ESCURO ("POR QUE SEPARAR CERTO MUDA NOVA FRIBURGO") -->
+    <section class="forest-band py-16 sm:py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-10 border-b border-white/15">
+          <div class="max-w-2xl">
+            <h2 class="section-heading font-display font-bold text-white">Por que separar certo muda Nova Friburgo</h2>
+            <p class="mt-2 text-[15px] text-emerald-100/85 leading-relaxed">
+              O maior gargalo da reciclagem local não é falta de vontade, mas falta de informação clara no momento do descarte e transparência sobre o que acontece depois.
+            </p>
+          </div>
+          <a href="/dados" class="text-[14px] font-semibold text-emerald-300 hover:text-white inline-flex items-center gap-1.5 transition-colors shrink-0">
+            Explorar os dados completos da cidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/15 pt-8">
+          <div class="pb-6 md:pb-0 md:pr-8">
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">4 em cada 10</div>
+            <h3 class="font-display font-bold text-base text-white mt-2">Sacolas perdidas por contaminação</h3>
+            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
+              8 toneladas por mês (96 toneladas por ano) chegam sujas de comida ou lixo comum à Usina de Córrego Dantas e voltam para a vala do aterro.
+            </p>
+          </div>
+
+          <div class="py-6 md:py-0 md:px-8">
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">92,8%</div>
+            <h3 class="font-display font-bold text-base text-white mt-2">Lotação dos contêineres atuais</h3>
+            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
+              A rede pública trabalha no limite físico e ainda deixa distritos inteiros descobertos, como Riograndina (0 litros instalados).
+            </p>
+          </div>
+
+          <div class="pt-6 md:pt-0 md:pl-8">
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">47 pontos</div>
+            <h3 class="font-display font-bold text-base text-white mt-2">Rede unificada e verificada pela cidade</h3>
+            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
+              Reunimos Ecopontos públicos, 17 totens Reciclotron (UFF), SustentARP, Reciclus e iniciativas locais com confirmação comunitária de 7 dias.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: MAPA INTERATIVO + ALTERNÂNCIA MAPA / LISTA + VERIFICAÇÃO NO DRAWER -->
+    <section id="mapa" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-b border-slate-200/80">
       <div class="max-w-6xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <h2 class="section-heading font-display font-bold text-slate-900">Encontre onde entregar perto de você</h2>
             <p class="mt-1.5 text-[15px] text-slate-600 max-w-2xl">
-              Filtre pelo material que você precisa descartar. Pontos estruturados e parceiros especializados aparecem destacados em cores sólidas.
+              Clique em qualquer ponto para ver regras de entrega, traçar rota no Google Maps ou confirmar como encontrou o equipamento hoje.
             </p>
           </div>
-          <button id="btn-near-me" type="button"
-            class="self-start md:self-auto px-4 py-2 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold inline-flex items-center gap-2 transition-colors shrink-0">
-            <i data-lucide="locate-fixed" class="w-4 h-4"></i> Perto de mim
-          </button>
+          <div class="flex items-center gap-2.5 self-start md:self-auto">
+            <!-- Alternância segmentada Mapa / Lista -->
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl" role="tablist" aria-label="Modo de visualização dos pontos">
+              <button type="button" id="view-mode-map" role="tab" aria-selected="true"
+                class="px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-white text-slate-900 shadow-xs transition-colors">Mapa</button>
+              <button type="button" id="view-mode-list" role="tab" aria-selected="false"
+                class="px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Lista</button>
+            </div>
+            <button id="btn-near-me" type="button"
+              class="px-4 py-2 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold inline-flex items-center gap-2 transition-colors shrink-0">
+              <i data-lucide="locate-fixed" class="w-4 h-4"></i> Perto de mim
+            </button>
+          </div>
         </div>
 
-        <!-- Pílulas de filtro por tipo de resíduo + busca + toggles discretos -->
+        <!-- Pílulas de filtro por tipo de resíduo -->
         <div class="space-y-3 mb-5">
           <div class="flex items-center gap-2 overflow-x-auto pb-1 thin-scroll" role="group" aria-label="Filtrar por tipo de resíduo">
             <button type="button" data-cat="" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-semibold bg-slate-900 text-white shrink-0 transition-colors">Todos</button>
@@ -177,12 +248,15 @@
           </div>
         </div>
 
-        <!-- Palco do Mapa + Drawer / Bottom Sheet -->
+        <!-- Palco do Mapa + Visão de Lista + Drawer / Bottom Sheet -->
         <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm h-[540px] sm:h-[600px]">
           <div id="unified-map" class="w-full h-full z-0"></div>
 
+          <!-- Visão de Lista ordenada (ideal para mobile e regiões adensadas como o Centro) -->
+          <div id="points-list-view" class="hidden absolute inset-0 z-[500] bg-white overflow-y-auto thin-scroll divide-y divide-slate-100"></div>
+
           <!-- Legenda compacta -->
-          <div class="hidden sm:flex absolute bottom-3 left-3 z-[450] bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2 items-center gap-3.5 text-[13px] text-slate-700 shadow-sm">
+          <div id="map-legend" class="hidden sm:flex absolute bottom-3 left-3 z-[450] bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2 items-center gap-3.5 text-[13px] text-slate-700 shadow-sm">
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-civic-700"></span> Ecoponto 2.500L</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Eletrônicos</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600"></span> Vidro/Especiais</span>
@@ -190,10 +264,10 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-amber-500 bg-white"></span> PEV 1.000L (conferir)</span>
           </div>
 
-          <!-- Drawer Lateral (Desktop) / Bottom Sheet (Mobile) -->
-          <aside id="point-drawer" class="point-drawer drawer-closed fixed md:absolute bottom-0 md:bottom-3 left-0 right-0 md:left-auto md:right-3 md:top-3 md:w-[390px] z-[600] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[80vh] md:max-h-none overflow-hidden">
+          <!-- Drawer Lateral (Desktop) / Bottom Sheet (Mobile) com Verificação Comunitária -->
+          <aside id="point-drawer" class="point-drawer drawer-closed fixed md:absolute bottom-0 md:bottom-3 left-0 right-0 md:left-auto md:right-3 md:top-3 md:w-[400px] z-[600] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[84vh] md:max-h-none overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-              <span id="drawer-category-line" class="text-[13px] font-semibold text-civic-700">Detalhes do ponto</span>
+              <span id="drawer-category-line" class="text-[13px] font-semibold text-civic-700 truncate">Detalhes do ponto</span>
               <button id="close-drawer-btn" type="button" aria-label="Fechar detalhes" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
@@ -204,7 +278,111 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 3: ECOSSISTEMA LOCAL & COLABORAÇÃO -->
+    <!-- SEÇÃO 4: "FEITO PARA TODA A CIDADE" (3 PERFIS INTERATIVOS ESTILO SCRAPP) -->
+    <section id="perfis" class="py-16 sm:py-20 px-4 sm:px-6 bg-white border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="max-w-2xl">
+            <h2 class="section-heading font-display font-bold text-slate-900">Feito para toda a cidade</h2>
+            <p class="mt-1.5 text-[15px] text-slate-600">
+              Escolha seu perfil para acessar ferramentas práticas de educação, comunicação em condomínios ou controle social.
+            </p>
+          </div>
+
+          <!-- Seletor segmentado de 3 perfis -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start" role="tablist" aria-label="Selecionar perfil de uso">
+            <button type="button" data-profile="moradores" role="tab" aria-selected="true"
+              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-semibold bg-white text-slate-900 shadow-xs transition-colors">Moradores</button>
+            <button type="button" data-profile="sindicos" role="tab" aria-selected="false"
+              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Síndicos e Escolas</button>
+            <button type="button" data-profile="gestores" role="tab" aria-selected="false"
+              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Gestores e COMMAM</button>
+          </div>
+        </div>
+
+        <!-- Perfil 1: Moradores (Como funciona em 3 passos) -->
+        <div id="profile-panel-moradores" class="profile-panel rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div class="pb-5 md:pb-0 md:pr-7">
+              <div class="text-[13px] font-bold text-civic-700">Passo 1</div>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Consulte o item em segundos</h3>
+              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
+                Digite o nome do resíduo ou tire uma foto para ver exatamente o que pode ser reciclado, o que vai no lixo comum e o que exige entrega especial.
+              </p>
+            </div>
+            <div class="py-5 md:py-0 md:px-7">
+              <div class="text-[13px] font-bold text-civic-700">Passo 2</div>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Separe cada peça em 10 segundos</h3>
+              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
+                Retire restos de comida, escorra embalagens e proteja vidros quebrados para evitar que 1 sacola contaminada estrague o lote dos vizinhos.
+              </p>
+            </div>
+            <div class="pt-5 md:pt-0 md:pl-7">
+              <div class="text-[13px] font-bold text-civic-700">Passo 3</div>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Entregue e confirme o ponto</h3>
+              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
+                Trace a rota até um ponto confiável e registre em 1 clique se o equipamento estava limpo, misturado ou cheio para ajudar quem vai depois.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perfil 2: Síndicos, Escolas e Comércios (Gerador Direto de Cartão QR Code PNG) -->
+        <div id="profile-panel-sindicos" class="profile-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <h3 class="font-display font-bold text-xl text-slate-900">Crie um Cartão Educativo com QR Code para seu condomínio ou escola</h3>
+              <p class="text-[15px] text-slate-600 leading-relaxed">
+                Escolha o ponto público mais próximo da sua rua para gerar na hora uma arte pronta para imprimir em elevadores, murais escolares ou compartilhar no grupo de WhatsApp dos moradores.
+              </p>
+              <div class="space-y-3 pt-1">
+                <label for="qr-point-select" class="block text-[13px] font-semibold text-slate-700">Selecione o ponto de entrega de referência</label>
+                <select id="qr-point-select"
+                  class="w-full px-3.5 py-2.5 text-[14px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700">
+                  <option value="ECO_01">Praça Dermerval Barbosa Moreira — Centro (Ecoponto 2500L)</option>
+                </select>
+                <a id="qr-download-link" href="/api/points/ECO_01/card.png" download
+                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold transition-colors">
+                  <i data-lucide="download" class="w-4 h-4"></i> Baixar Cartão PNG pronto para WhatsApp e impressão
+                </a>
+              </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center">
+              <img id="qr-preview-img" src="/api/points/ECO_01/card.png" alt="Prévia do cartão educativo com QR Code"
+                loading="lazy"
+                class="w-full max-w-[270px] rounded-xl border border-slate-200 shadow-md bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Perfil 3: Gestores, Catadores e COMMAM -->
+        <div id="profile-panel-gestores" class="profile-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-3">
+              <h3 class="font-display font-bold text-xl text-slate-900">Dados auditados para o COMMAM, associações de bairro e planejamento municipal</h3>
+              <p class="text-[15px] text-slate-600 leading-relaxed">
+                Compare a pesagem real da operação EBMA com as metas do PMGIRS 2026 (281,9 t/mês), simule a formalização das 84 famílias de catadores cadastradas no CadÚnico e acompanhe o potencial de receita extra via ICMS Ecológico RJ.
+              </p>
+              <p class="text-[13px] text-slate-500">
+                Inclui a tabela pública de divergências encontradas no Relatório 07 FIPE (Março/2024) e o mapa dos 8 novos Ecopontos sugeridos para eliminar desertos como Riograndina.
+              </p>
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-2.5">
+              <a href="/dados"
+                class="w-full py-2.5 px-4 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                Abrir Dados da Cidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+              <a href="/api/dashboard/export-distritos.csv" download
+                class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="download" class="w-4 h-4 text-civic-700"></i> Baixar diagnóstico dos 8 distritos (CSV)
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: ECOSSISTEMA LOCAL & COLABORAÇÃO -->
     <section id="iniciativas" class="py-16 sm:py-20 px-4 sm:px-6 bg-white">
       <div class="max-w-6xl mx-auto">
         <div class="max-w-2xl mb-10">
@@ -233,7 +411,7 @@
     </section>
   </main>
 
-  <!-- SEÇÃO 4: RODAPÉ TRANSPARENTE -->
+  <!-- RODAPÉ TRANSPARENTE -->
   <footer class="border-t border-slate-200 bg-slate-50 py-10 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div class="max-w-2xl space-y-2">
@@ -242,7 +420,7 @@
           Observatório independente de educação ambiental, orientação cidadã e controle social de Nova Friburgo. Esta plataforma não substitui nem aciona o despacho operacional da Prefeitura de Nova Friburgo ou da EBMA.
         </p>
         <p class="text-[13px] text-slate-500">
-          Fontes: Base operacional EBMA auditada, Relatório 07 FIPE (Mar/2024), IBGE Censo 2022 e mapeamento de iniciativas locais (Abr/2026).
+          Fontes: Base operacional EBMA auditada, Relatório 07 FIPE (Mar/2024), IBGE Censo 2022 e mapeamento de iniciativas locais (Abr/2026). Privacidade (LGPD): fotos enviadas são analisadas apenas em memória e nunca gravadas em disco.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-4 text-[14px] font-semibold shrink-0">

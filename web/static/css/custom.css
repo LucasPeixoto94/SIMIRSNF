@@ -1,6 +1,7 @@
 :root {
   --surface-page: #ffffff;
   --surface-subtle: #f8fafc;
+  --surface-forest: #0b291b;
   --ink-primary: #0f172a;
   --ink-muted: #475569;
   --accent-civic: #15803d;
@@ -28,8 +29,8 @@ h1, h2, h3, .font-display {
 }
 
 .hero-title {
-  font-size: clamp(2.15rem, 5vw, 3.65rem);
-  line-height: 1.06;
+  font-size: clamp(2.2rem, 5vw, 3.7rem);
+  line-height: 1.05;
   letter-spacing: -0.035em;
 }
 
@@ -48,6 +49,18 @@ h1, h2, h3, .font-display {
   background-color: rgba(255, 255, 255, 0.96);
   border-color: var(--border-subtle);
   box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05);
+}
+
+/* Deep forest editorial band */
+.forest-band {
+  background-color: var(--surface-forest);
+  color: #f8fafc;
+}
+
+/* Autocomplete dropdown */
+.autocomplete-item.is-highlighted {
+  background-color: #f0fdf4;
+  color: #15803d;
 }
 
 /* Clean neutral tone for free OpenStreetMap tiles (Positron-like visual without API key) */
@@ -76,6 +89,16 @@ h1, h2, h3, .font-display {
 
 .pin-marker:hover {
   transform: scale(1.12);
+}
+
+.pin-status-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
 }
 
 .pin-eco {
@@ -120,7 +143,6 @@ h1, h2, h3, .font-display {
   font-size: 11px;
 }
 
-/* PEV 1000L sob atenção: visual claramente distinto (borda âmbar) */
 .pin-pev-attention {
   width: 26px;
   height: 26px;
@@ -169,7 +191,6 @@ h1, h2, h3, .font-display {
   }
 }
 
-/* Range slider */
 input[type="range"].civic-slider {
   accent-color: #15803d;
 }

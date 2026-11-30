@@ -19,3 +19,10 @@ data,bairro,item,veredito,risco_contaminacao
 2026-11-30 18:58:28,Centro,"Lixo eletrônico (celular, cabo, carregador, computador)",Logística Reversa Especial,Perigoso / Logística Reversa
 2026-11-30 18:58:29,Olaria,Caixa de pizza engordurada,Não vai — Rejeito,Alto
 2026-11-30 19:14:51,Olaria,Garrafa ou pote de vidro inteiro,Vai para o PEV,Médio
+2026-11-30 19:53:45,Centro,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-30 19:53:46,Centro,"Lixo eletrônico (celular, cabo, carregador, computador)",Logística Reversa Especial,Perigoso / Logística Reversa
+2026-11-30 19:53:46,Olaria,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-30 19:53:46,Centro,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-30 19:53:46,Riograndina,Garrafa PET (refrigerante ou água),Vai para o PEV,Baixo
+2026-11-30 20:00:59,Riograndina,Caixa de pizza engordurada,Não vai — Rejeito,Alto
+2026-11-30 20:05:00,Não informado,Isopor limpo (eletrodoméstico ou bandeja limpa),Vai para o PEV,Médio

@@ -114,6 +114,71 @@ if STATIC_DIR.exists():
 
 _SESSION_GEMINI_CALLS: dict[str, int] = {}
 
+# Decomposição peça por peça para embalagens compostas (inspirada na experiência cidadã Scrapp)
+COMPONENT_BREAKDOWN: dict[str, list[dict[str, str]]] = {
+    "caixa de pizza": [
+        {"parte": "Tampa limpa e sem gordura", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Base engordurada com queijo ou óleo", "destino": "Lixo Comum", "tipo": "trash"},
+    ],
+    "blister": [
+        {"parte": "Caixinha de papelão e bula", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Cartela vazia (alumínio + plástico)", "destino": "Lixo Comum", "tipo": "trash"},
+        {"parte": "Comprimidos vencidos ou sobras", "destino": "Farmácias Parceiras", "tipo": "special"},
+    ],
+    "medicamento": [
+        {"parte": "Caixinha de papelão e bula", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Remédio vencido, frasco ou cartela", "destino": "Farmácias Parceiras", "tipo": "special"},
+    ],
+    "longa vida": [
+        {"parte": "Caixinha escorrida e achatada", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Tampinha plástica fechada na embalagem", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Restos de leite ou suco", "destino": "Escorrer antes na pia", "tipo": "trash"},
+    ],
+    "pote de margarina": [
+        {"parte": "Pote e tampa sem restos de gordura", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Guardanapo usado para limpar o excesso", "destino": "Lixo Comum", "tipo": "trash"},
+    ],
+    "garrafa ou pote de vidro": [
+        {"parte": "Garrafa ou pote inteiro e escorrido", "destino": "SustentARP / Ecoponto", "tipo": "special"},
+        {"parte": "Tampa metálica ou plástica", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+    ],
+    "vidro quebrado": [
+        {"parte": "Cacos embrulhados em caixa ou garrafa PET lacrada", "destino": "Lixo Comum (identificar 'VIDRO')", "tipo": "trash"},
+        {"parte": "Tampa intacta separada", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+    ],
+    "lata de aco": [
+        {"parte": "Lata enxaguada com tampa dobrada para dentro", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Restos de molho ou alimento", "destino": "Lixo Comum", "tipo": "trash"},
+    ],
+    "capsula de cafe": [
+        {"parte": "Borra de café úmida", "destino": "Lixo Comum ou Composteira", "tipo": "trash"},
+        {"parte": "Cápsula vazia", "destino": "SustentARP / Logística Reversa", "tipo": "special"},
+    ],
+    "garrafa pet": [
+        {"parte": "Garrafa vazia e amassada", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+        {"parte": "Tampinha rosqueada", "destino": "Ecoponto / PEV", "tipo": "recycle"},
+    ],
+    "oleo de cozinha": [
+        {"parte": "Óleo frio dentro de garrafa PET bem fechada", "destino": "SustentARP / Coleta de Óleo", "tipo": "special"},
+        {"parte": "Nunca jogar na pia ou solto no PEV", "destino": "Evita poluir 25 mil litros de água", "tipo": "trash"},
+    ],
+}
+
+
+def _get_component_breakdown(query_text: str, item_name: str) -> list[dict[str, str]]:
+    """Retorna decomposição peça por peça quando o item for embalagem composta."""
+    norm = normalize_text(f"{query_text} {item_name}")
+    for key, parts in COMPONENT_BREAKDOWN.items():
+        if key in norm:
+            return parts
+    if "remedio" in norm:
+        return COMPONENT_BREAKDOWN["medicamento"]
+    if "tetra pak" in norm or "caixa de leite" in norm or "caixinha de leite" in norm:
+        return COMPONENT_BREAKDOWN["longa vida"]
+    if "vidro" in norm and "quebrad" not in norm and "espelho" not in norm and "pirex" not in norm:
+        return COMPONENT_BREAKDOWN["garrafa ou pote de vidro"]
+    return []
+
 
 # =============================================================================
 # HELPERS DE SERIALIZAÇÃO E CARREGAMENTO
@@ -518,8 +583,56 @@ def api_point_card_png(id_ponto: str) -> Response:
 
 
 # =============================================================================
-# AGENTE TIRA-DÚVIDAS (/api/ask) + TELEMETRIA DE DEMANDA REPRIMIDA
+# AUTOCOMPLETE E AGENTE TIRA-DÚVIDAS (/api/ask) + TELEMETRIA DE DEMANDA REPRIMIDA
 # =============================================================================
+@app.get("/api/items/suggestions")
+def api_item_suggestions(
+    q: str = Query(default="", max_length=80),
+    limit: int = Query(default=8, ge=1, le=20),
+) -> dict[str, Any]:
+    """Retorna sugestões instantâneas do dicionário local de 50 itens para autocomplete."""
+    norm_q = normalize_text(q)
+    matches: list[dict[str, str]] = []
+
+    if not norm_q:
+        for entry in LOCAL_WASTE_DB[:limit]:
+            matches.append(
+                {
+                    "item": entry["item"],
+                    "veredito": entry["veredito"],
+                    "risco_contaminacao": entry["risco_contaminacao"],
+                }
+            )
+        return {"suggestions": matches, "total": len(matches)}
+
+    scored: list[tuple[int, dict[str, str]]] = []
+    for entry in LOCAL_WASTE_DB:
+        norm_item = normalize_text(entry["item"])
+        norm_aliases = [normalize_text(a) for a in entry.get("aliases", [])]
+        score = 0
+        if norm_item.startswith(norm_q):
+            score = 3
+        elif norm_q in norm_item:
+            score = 2
+        elif any(norm_q in a for a in norm_aliases):
+            score = 1
+        if score > 0:
+            scored.append(
+                (
+                    score,
+                    {
+                        "item": entry["item"],
+                        "veredito": entry["veredito"],
+                        "risco_contaminacao": entry["risco_contaminacao"],
+                    },
+                )
+            )
+
+    scored.sort(key=lambda pair: (-pair[0], pair[1]["item"]))
+    matches = [item for _, item in scored[:limit]]
+    return {"suggestions": matches, "total": len(matches)}
+
+
 @app.post("/api/ask")
 @app.post("/api/classify")
 async def api_ask(
@@ -576,6 +689,19 @@ async def api_ask(
         encontrou_ponto_no_bairro=encontrou_no_bairro,
     )
 
+    componentes = _get_component_breakdown(query_text, str(result.get("item", "")))
+    demanda_feedback = ""
+    if (
+        bairro.strip()
+        and bairro.strip() != "Não informado"
+        and not encontrou_no_bairro
+        and categoria_detectada != "Lixo Comum / Rejeito"
+    ):
+        demanda_feedback = (
+            f"Ainda não há ponto público cadastrado para {categoria_detectada.lower()} em {bairro.strip()}. "
+            "Sua consulta anônima foi somada ao mapa de demanda cidadã para priorizar novos Ecopontos."
+        )
+
     first_pt_line = ""
     if recommended_points:
         p0 = recommended_points[0]
@@ -595,6 +721,8 @@ async def api_ask(
     clean_res = {k: _clean_value(v) for k, v in result.items()}
     clean_res["destino_unificado"] = destino_label
     clean_res["categoria_detectada"] = categoria_detectada
+    clean_res["componentes"] = componentes
+    clean_res["demanda_feedback"] = demanda_feedback
     clean_res["whatsapp_share_text"] = wa_text
     clean_res["whatsapp_url"] = f"https://wa.me/?text={quote(wa_text)}"
 
@@ -700,23 +828,37 @@ def api_list_reports(limit: int = Query(default=25, ge=1, le=100)) -> dict[str, 
 
 @app.post("/api/audit/reports", status_code=201)
 def api_create_report(payload: FieldReportCreate) -> dict[str, Any]:
+    """Registra relato participativo (TTL 7 dias) para qualquer um dos 47 pontos no mapa."""
     if payload.status_reportado not in STATUS_AUDITORIA_OPCOES:
         raise HTTPException(
             status_code=400,
             detail=f"Status inválido. Use um de: {STATUS_AUDITORIA_OPCOES}",
         )
 
-    pevs = _load_hydrated_ebma_pevs()
-    match = pevs[pevs["id_ponto"].str.upper() == payload.id_ponto.strip().upper()]
-    if match.empty:
-        raise HTTPException(status_code=404, detail=f"Ponto '{payload.id_ponto}' não encontrado.")
+    unified_df, directory_items = _load_unified_data()
+    pid_upper = payload.id_ponto.strip().upper()
+    match = unified_df[unified_df["id_ponto"].str.upper() == pid_upper]
 
-    row = match.iloc[0]
+    if not match.empty:
+        row = match.iloc[0]
+        id_ponto = str(row["id_ponto"])
+        nome_local = str(row["nome_local"])
+        bairro = str(row["bairro"])
+        distrito = str(row["distrito_oficial"])
+    else:
+        item = next((d for d in directory_items if str(d.get("id_ponto", "")).upper() == pid_upper), None)
+        if not item:
+            raise HTTPException(status_code=404, detail=f"Ponto '{payload.id_ponto}' não encontrado.")
+        id_ponto = str(item["id_ponto"])
+        nome_local = str(item["nome_local"])
+        bairro = str(item["bairro"])
+        distrito = str(item["distrito_oficial"])
+
     created = register_field_report(
-        id_ponto=str(row["id_ponto"]),
-        local_padronizado=str(row["local_padronizado"]),
-        bairro=str(row["bairro"]),
-        distrito_oficial=str(row["distrito_oficial"]),
+        id_ponto=id_ponto,
+        local_padronizado=nome_local,
+        bairro=bairro,
+        distrito_oficial=distrito,
         status_reportado=payload.status_reportado,
         evento_climatico=payload.evento_climatico,
         observacao=payload.observacao,
@@ -724,7 +866,7 @@ def api_create_report(payload: FieldReportCreate) -> dict[str, Any]:
         fonte_relato="Relato Cidadão",
         relatos_path=RELATOS_CAMPO_CSV,
     )
-    return {"report": created, "message": "Relato registrado com sucesso."}
+    return {"report": created, "message": "Confirmação registrada! O status no mapa foi atualizado por 7 dias."}
 
 
 # =============================================================================

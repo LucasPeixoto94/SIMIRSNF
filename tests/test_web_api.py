@@ -113,3 +113,39 @@ def test_dashboard_overview_and_card_png() -> None:
     resp_png = client.get("/api/points/ECO_01/card.png")
     assert resp_png.status_code == 200
     assert resp_png.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_v11_autocomplete_component_breakdown_demand_and_partner_audit(tmp_path: Path, monkeypatch) -> None:
+    # 1. Autocomplete instantâneo nos 50 itens locais
+    resp_ac = client.get("/api/items/suggestions?q=pizza")
+    assert resp_ac.status_code == 200
+    sug = resp_ac.json()["suggestions"]
+    assert len(sug) >= 1
+    assert "pizza" in sug[0]["item"].lower()
+
+    # 2. Decomposição peça por peça para caixa de pizza
+    resp_pizza = client.post("/api/ask", data={"query_text": "caixa de pizza engordurada", "bairro": "Centro"})
+    assert resp_pizza.status_code == 200
+    comps = resp_pizza.json()["result"]["componentes"]
+    assert len(comps) == 2
+
+    # 3. Feedback transparente de demanda reprimida para bairro descoberto (Riograndina)
+    resp_rio = client.post("/api/ask", data={"query_text": "garrafa pet", "bairro": "Riograndina"})
+    assert resp_rio.status_code == 200
+    assert resp_rio.json()["encontrou_ponto_no_bairro"] is False
+    assert "Riograndina" in resp_rio.json()["result"]["demanda_feedback"]
+
+    # 4. Verificação rápida (TTL 7d) habilitada também para pontos parceiros (ex.: REC_01 / ESP_01)
+    tmp_rel = tmp_path / "relatos_partner_test.csv"
+    monkeypatch.setattr("web.api.RELATOS_CAMPO_CSV", tmp_rel)
+    resp_audit = client.post(
+        "/api/audit/reports",
+        json={
+            "id_ponto": "ESP_01",
+            "status_reportado": "Reciclável Limpo",
+            "evento_climatico": "Normal",
+            "observacao": "SustentARP recebendo vidro normalmente.",
+        },
+    )
+    assert resp_audit.status_code == 201
+    assert resp_audit.json()["report"]["id_ponto"] == "ESP_01"

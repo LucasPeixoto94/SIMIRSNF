@@ -1,7 +1,13 @@
 /**
- * landing.js — Landing Page Scrapp-inspired do Recicla Friburgo · SIMIRS.
- * Conecta o agente tira-dúvidas (/api/ask), mapa unificado (/api/points),
- * ecossistema local (diretorio_iniciativas) e colaboração comunitária (/api/suggest-point).
+ * landing.js — Landing Page v1.1.0 (Scrapp-inspired) do Recicla Friburgo · SIMIRS.
+ *
+ * Funcionalidades:
+ * 1. Autocomplete instantâneo (/api/items/suggestions) + Busca IA (/api/ask) com guia peça a peça
+ *    e feedback transparente de demanda reprimida.
+ * 2. Mapa interativo + alternância Mapa / Lista ordenada por proximidade.
+ * 3. Drawer de detalhes com verificação comunitária em 1 clique (TTL 7 dias) para todos os 47 pontos.
+ * 4. Seção segmentada "Feito para toda a cidade" com gerador direto de Cartão QR Code PNG.
+ * 5. Ecossistema local + indicação comunitária (/api/suggest-point).
  */
 
 let mapInstance = null;
@@ -11,6 +17,9 @@ let userCoords = null;
 let activeCategory = '';
 let currentPoints = [];
 let allDirectory = [];
+let openPointId = null;
+let acItems = [];
+let acIndex = -1;
 
 function showToast(msg, duration = 3500) {
   const el = document.getElementById('toast-box');
@@ -31,6 +40,14 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function communityStatusDot(status, active) {
+  if (!active) return '';
+  if (status === 'Reciclável Limpo') return '#10b981';
+  if (status === 'Contaminação Leve') return '#f59e0b';
+  if (status === 'Descaracterizado / Lixo Comum' || status === 'Transbordando / Sem coleta') return '#ef4444';
+  return '';
+}
+
 function pinConfigForPoint(pt) {
   if (pt.restrito) return { cls: 'pin-marker pin-restricted', label: 'R', size: 24 };
   if (pt.pev_atencao) return { cls: 'pin-marker pin-pev-attention', label: '1k', size: 26 };
@@ -44,11 +61,22 @@ function pinConfigForPoint(pt) {
   return { cls: 'pin-marker pin-eco', label: '2.5k', size: 34 };
 }
 
+function openSuggestModal(prefillBairro = '') {
+  const modal = document.getElementById('suggest-modal');
+  const bairroInput = document.getElementById('sug-bairro');
+  if (bairroInput && prefillBairro && prefillBairro !== 'Não informado') {
+    bairroInput.value = prefillBairro;
+  }
+  modal?.classList.remove('hidden');
+}
+
 function openDrawer(pt) {
   const drawer = document.getElementById('point-drawer');
   const catLine = document.getElementById('drawer-category-line');
   const body = document.getElementById('drawer-body');
   if (!drawer || !body) return;
+
+  openPointId = pt.id_ponto;
 
   if (catLine) {
     catLine.textContent = `${pt.categoria_principal} · ${pt.tipo_estrutura}`;
@@ -57,6 +85,11 @@ function openDrawer(pt) {
   const verifLabel = String(pt.status_verificacao || '').includes('Base Oficial')
     ? 'Verificado na base oficial'
     : 'Mapeado Abr/2026 · Confirmar em campo';
+
+  const statusText =
+    pt.relato_ativo && pt.dias_desde_relato !== null
+      ? `${pt.status_atual} (confirmado há ${Number(pt.dias_desde_relato).toFixed(1).replace('.', ',')}d · vale 7 dias)`
+      : 'Aguardando confirmação recente (ciclo semanal)';
 
   const attentionCallout = pt.pev_atencao
     ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[13px] text-amber-950 leading-relaxed">
@@ -77,9 +110,10 @@ function openDrawer(pt) {
       ${userDistHtml}
     </div>
 
-    <div class="grid grid-cols-1 gap-2 py-3 border-y border-slate-100 text-[13px] text-slate-600">
+    <div class="grid grid-cols-1 gap-1.5 py-3 border-y border-slate-100 text-[13px] text-slate-600">
       <div><strong class="text-slate-900">Iniciativa parceira:</strong> ${pt.iniciativa_parceira}</div>
-      <div><strong class="text-slate-900">Verificação:</strong> ${verifLabel}</div>
+      <div><strong class="text-slate-900">Situação recente:</strong> ${statusText}</div>
+      <div><strong class="text-slate-900">Cadastro:</strong> ${verifLabel}</div>
       <div><strong class="text-slate-900">Horário:</strong> ${pt.horario_funcionamento || 'Confirmar no local'}</div>
       ${pt.contato_ou_referencia ? `<div><strong class="text-slate-900">Referência:</strong> ${pt.contato_ou_referencia}</div>` : ''}
     </div>
@@ -91,7 +125,7 @@ function openDrawer(pt) {
       ${pt.regras_descarte}
     </div>
 
-    <div class="space-y-2 pt-2">
+    <div class="space-y-2 pt-1">
       ${
         pt.url_google_maps
           ? `<a href="${pt.url_google_maps}" target="_blank" rel="noopener"
@@ -111,13 +145,97 @@ function openDrawer(pt) {
         </a>
       </div>
     </div>
+
+    <!-- Ciclo Scrapp: Confirmar o que aconteceu no ponto em 1 clique (TTL 7 dias) -->
+    <div class="pt-4 border-t border-slate-200 space-y-2.5">
+      <div>
+        <div class="text-[13px] font-bold text-slate-900">Você esteve aqui? Confirme como está o ponto</div>
+        <p class="text-[12px] text-slate-500 mt-0.5">Sua confirmação vale por 7 dias e ajuda os próximos moradores.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-quick-status="Reciclável Limpo" class="quick-verify-btn py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[12px] font-semibold transition-colors">
+          Limpo e ativo
+        </button>
+        <button type="button" data-quick-status="Contaminação Leve" class="quick-verify-btn py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[12px] font-semibold transition-colors">
+          Atenção / misturado
+        </button>
+        <button type="button" data-quick-status="Transbordando / Sem coleta" class="quick-verify-btn py-2 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-900 border border-red-200 text-[12px] font-semibold transition-colors">
+          Cheio / lotado
+        </button>
+        <button type="button" data-quick-status="Descaracterizado / Lixo Comum" class="quick-verify-btn py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-[12px] font-semibold transition-colors">
+          Com lixo comum
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <label class="text-[12px] font-medium text-slate-600 hover:text-civic-700 inline-flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <span>Analisar foto do local (LGPD: não salva)</span>
+          <input id="drawer-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+      <div id="drawer-verify-feedback" class="hidden text-[12px] rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-slate-700"></div>
+    </div>
   `;
 
   drawer.classList.remove('drawer-closed');
   if (window.lucide) window.lucide.createIcons();
+
+  // Botões de confirmação rápida (1 clique)
+  body.querySelectorAll('.quick-verify-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const statusVal = btn.dataset.quickStatus;
+      btn.disabled = true;
+      try {
+        const resp = await fetch('/api/audit/reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id_ponto: pt.id_ponto,
+            status_reportado: statusVal,
+            evento_climatico: 'Normal',
+            observacao: 'Confirmação rápida via mapa Recicla Friburgo.',
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Erro ao registrar confirmação.');
+        showToast(`Status atualizado para "${statusVal}" por 7 dias.`);
+        await fetchAndRenderPoints();
+        const refreshed = currentPoints.find((p) => p.id_ponto === pt.id_ponto);
+        if (refreshed) openDrawer(refreshed);
+      } catch (err) {
+        showToast(err.message || 'Não foi possível registrar.');
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Foto opcional em memória no Drawer (LGPD)
+  document.getElementById('drawer-photo-input')?.addEventListener('change', async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const fb = document.getElementById('drawer-verify-feedback');
+    if (fb) {
+      fb.textContent = 'Analisando foto em memória (sem gravar em disco)...';
+      fb.classList.remove('hidden');
+    }
+    const fd = new FormData();
+    fd.append('image', file);
+    try {
+      const resp = await fetch('/api/audit/analyze-photo', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (fb) {
+        fb.textContent = data.status_sugerido
+          ? `IA sugeriu "${data.status_sugerido}": ${data.resumo} — clique no botão acima para confirmar.`
+          : data.resumo;
+      }
+    } catch {
+      if (fb) fb.textContent = 'Não foi possível analisar a imagem agora. Use os botões acima.';
+    }
+  });
 }
 
 function closeDrawer() {
+  openPointId = null;
   document.getElementById('point-drawer')?.classList.add('drawer-closed');
 }
 
@@ -140,9 +258,11 @@ function renderMarkers(points, usina) {
   points.forEach((pt) => {
     if (pt.latitude === null || pt.longitude === null) return;
     const cfg = pinConfigForPoint(pt);
+    const dot = communityStatusDot(pt.status_atual, pt.relato_ativo);
+    const dotHtml = dot ? `<span class="pin-status-dot" style="background:${dot}"></span>` : '';
     const icon = L.divIcon({
       className: 'simirs-pin-wrapper',
-      html: `<div class="${cfg.cls}"><span>${cfg.label}</span></div>`,
+      html: `<div class="${cfg.cls}"><span>${cfg.label}</span>${dotHtml}</div>`,
       iconSize: [cfg.size, cfg.size],
       iconAnchor: [cfg.size / 2, cfg.size / 2],
     });
@@ -150,6 +270,108 @@ function renderMarkers(points, usina) {
     marker.bindTooltip(`${pt.nome_local} (${pt.bairro})`, { direction: 'top', offset: [0, -14] });
     marker.on('click', () => openDrawer(pt));
     marker.addTo(markersLayer);
+  });
+}
+
+function renderListView(points) {
+  const listEl = document.getElementById('points-list-view');
+  if (!listEl) return;
+
+  if (!points.length) {
+    listEl.innerHTML = `<div class="p-8 text-center text-[14px] text-slate-500">Nenhum ponto encontrado para os filtros selecionados.</div>`;
+    return;
+  }
+
+  const ordered = [...points];
+  if (userCoords) {
+    ordered.sort(
+      (a, b) =>
+        haversineKm(userCoords.lat, userCoords.lon, a.latitude, a.longitude) -
+        haversineKm(userCoords.lat, userCoords.lon, b.latitude, b.longitude)
+    );
+  }
+
+  listEl.innerHTML = ordered
+    .map((pt) => {
+      const distText =
+        userCoords && pt.latitude && pt.longitude
+          ? `${haversineKm(userCoords.lat, userCoords.lon, pt.latitude, pt.longitude).toFixed(1).replace('.', ',')} km`
+          : pt.tipo_estrutura;
+      const statusTxt = pt.relato_ativo ? ` · ${pt.status_atual}` : '';
+      return `
+        <button type="button" data-list-pt="${pt.id_ponto}"
+          class="w-full px-5 py-3.5 text-left hover:bg-slate-50 flex items-center justify-between gap-4 transition-colors">
+          <div class="min-w-0">
+            <div class="text-[14px] font-bold text-slate-900 truncate">${pt.nome_local}</div>
+            <div class="text-[13px] text-slate-500 truncate">${pt.bairro} · ${pt.categoria_principal}${statusTxt}</div>
+          </div>
+          <div class="text-[13px] font-semibold text-civic-700 shrink-0">${distText}</div>
+        </button>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('[data-list-pt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const found = currentPoints.find((p) => p.id_ponto === btn.dataset.listPt);
+      if (found) {
+        setMapOrListMode('map');
+        setTimeout(() => {
+          if (mapInstance && found.latitude && found.longitude) {
+            mapInstance.flyTo([found.latitude, found.longitude], 15, { duration: 0.6 });
+          }
+          openDrawer(found);
+        }, 120);
+      }
+    });
+  });
+}
+
+function setMapOrListMode(mode) {
+  const isList = mode === 'list';
+  document.getElementById('points-list-view')?.classList.toggle('hidden', !isList);
+  document.getElementById('map-legend')?.classList.toggle('sm:flex', !isList);
+
+  const btnMap = document.getElementById('view-mode-map');
+  const btnList = document.getElementById('view-mode-list');
+  if (btnMap && btnList) {
+    btnMap.setAttribute('aria-selected', String(!isList));
+    btnList.setAttribute('aria-selected', String(isList));
+    btnMap.classList.toggle('bg-white', !isList);
+    btnMap.classList.toggle('text-slate-900', !isList);
+    btnMap.classList.toggle('shadow-xs', !isList);
+    btnMap.classList.toggle('font-semibold', !isList);
+    btnMap.classList.toggle('text-slate-600', isList);
+
+    btnList.classList.toggle('bg-white', isList);
+    btnList.classList.toggle('text-slate-900', isList);
+    btnList.classList.toggle('shadow-xs', isList);
+    btnList.classList.toggle('font-semibold', isList);
+    btnList.classList.toggle('text-slate-600', !isList);
+  }
+  if (!isList) {
+    setTimeout(() => mapInstance?.invalidateSize(), 80);
+  }
+}
+
+function populateQrSelector(points) {
+  const sel = document.getElementById('qr-point-select');
+  if (!sel || sel.dataset.populated === 'true') return;
+  const publicHigh = points.filter((p) => !p.restrito);
+  if (!publicHigh.length) return;
+
+  sel.innerHTML = publicHigh
+    .map((p) => `<option value="${p.id_ponto}">${p.nome_local} (${p.bairro} · ${p.tipo_estrutura})</option>`)
+    .join('');
+  sel.dataset.populated = 'true';
+
+  sel.addEventListener('change', () => {
+    const pid = sel.value;
+    const url = `/api/points/${encodeURIComponent(pid)}/card.png`;
+    const img = document.getElementById('qr-preview-img');
+    const dl = document.getElementById('qr-download-link');
+    if (img) img.src = url;
+    if (dl) dl.href = url;
   });
 }
 
@@ -229,6 +451,7 @@ function renderEcosystem(directory) {
   grid.querySelectorAll('[data-eco-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       setActiveCategory(btn.dataset.ecoFilter);
+      setMapOrListMode('map');
       document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
@@ -275,7 +498,9 @@ async function fetchAndRenderPoints() {
   }
 
   populateBairros(data.bairros || []);
+  populateQrSelector(currentPoints);
   renderMarkers(currentPoints, data.usina);
+  renderListView(currentPoints);
   renderEcosystem(allDirectory);
 }
 
@@ -306,6 +531,12 @@ function destinationAccent(dest) {
   return { border: 'border-emerald-300', titleColor: 'text-civic-700', bgTint: 'bg-emerald-50' };
 }
 
+function componentDotColor(tipo) {
+  if (tipo === 'recycle') return 'bg-emerald-600';
+  if (tipo === 'special') return 'bg-blue-600';
+  return 'bg-red-500';
+}
+
 function renderAskResult(data) {
   const container = document.getElementById('ask-result');
   if (!container) return;
@@ -313,6 +544,37 @@ function renderAskResult(data) {
   const res = data.result;
   const pts = data.recommended_points || [];
   const style = destinationAccent(res.destino_unificado);
+  const componentes = res.componentes || [];
+  const selectedBairro = document.getElementById('ask-bairro')?.value || '';
+
+  const compHtml = componentes.length
+    ? `
+      <div class="pt-3 border-t border-slate-100">
+        <div class="text-[13px] font-semibold text-slate-800 mb-2">Separe cada parte (guia peça por peça)</div>
+        <div class="divide-y divide-slate-100 rounded-xl border border-slate-200 overflow-hidden bg-slate-50/70">
+          ${componentes
+            .map(
+              (c) => `
+              <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[13px]">
+                <span class="font-medium text-slate-800 inline-flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${componentDotColor(c.tipo)} shrink-0"></span>
+                  ${c.parte}
+                </span>
+                <span class="font-semibold text-slate-700 sm:text-right">${c.destino}</span>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>`
+    : '';
+
+  const demandHtml = res.demanda_feedback
+    ? `
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-[13px] text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <span>${res.demanda_feedback}</span>
+        <button type="button" id="demand-suggest-btn" class="font-semibold text-amber-900 underline shrink-0 text-left">Indicar ponto no bairro</button>
+      </div>`
+    : '';
 
   const ptsHtml = pts.length
     ? `
@@ -361,11 +623,14 @@ function renderAskResult(data) {
 
       <p class="text-[15px] text-slate-700 leading-relaxed">${res.por_que}</p>
 
+      ${compHtml}
+
       <div class="rounded-xl ${style.bgTint} p-4 text-[14px] text-slate-800 leading-relaxed">
         <strong class="block text-[13px] ${style.titleColor} mb-1">Como preparar em 10 segundos</strong>
         ${res.como_preparar_10s}
       </div>
 
+      ${demandHtml}
       ${ptsHtml}
     </div>
   `;
@@ -373,10 +638,15 @@ function renderAskResult(data) {
   container.classList.remove('hidden');
   if (window.lucide) window.lucide.createIcons();
 
+  document.getElementById('demand-suggest-btn')?.addEventListener('click', () => {
+    openSuggestModal(selectedBairro);
+  });
+
   container.querySelectorAll('[data-focus-pt]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.focusPt;
       const found = currentPoints.find((p) => p.id_ponto === targetId);
+      setMapOrListMode('map');
       document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth' });
       if (found && mapInstance) {
         setTimeout(() => {
@@ -389,6 +659,7 @@ function renderAskResult(data) {
 }
 
 async function handleAskSubmit() {
+  hideAutocomplete();
   const query = document.getElementById('ask-query')?.value.trim() || '';
   const bairro = document.getElementById('ask-bairro')?.value || 'Não informado';
   const fileInput = document.getElementById('ask-image');
@@ -425,6 +696,126 @@ async function handleAskSubmit() {
   }
 }
 
+// =============================================================================
+// AUTOCOMPLETE INSTANTÂNEO (/api/items/suggestions)
+// =============================================================================
+function hideAutocomplete() {
+  const list = document.getElementById('ask-autocomplete');
+  list?.classList.add('hidden');
+  acItems = [];
+  acIndex = -1;
+}
+
+function renderAutocomplete(suggestions) {
+  const list = document.getElementById('ask-autocomplete');
+  const inp = document.getElementById('ask-query');
+  if (!list || !inp) return;
+
+  acItems = suggestions;
+  acIndex = -1;
+
+  if (!suggestions.length) {
+    list.classList.add('hidden');
+    return;
+  }
+
+  list.innerHTML = suggestions
+    .map(
+      (s, i) => `
+      <li role="option" data-ac-idx="${i}"
+        class="autocomplete-item px-3.5 py-2.5 cursor-pointer hover:bg-emerald-50 flex items-center justify-between gap-2 text-[14px] text-slate-800 transition-colors">
+        <span class="truncate font-medium">${s.item}</span>
+        <span class="text-[12px] text-slate-500 shrink-0">${s.veredito}</span>
+      </li>`
+    )
+    .join('');
+
+  list.classList.remove('hidden');
+
+  list.querySelectorAll('[data-ac-idx]').forEach((li) => {
+    li.addEventListener('mousedown', (ev) => {
+      ev.preventDefault();
+      const idx = Number(li.dataset.acIdx);
+      if (acItems[idx]) {
+        inp.value = acItems[idx].item;
+        handleAskSubmit();
+      }
+    });
+  });
+}
+
+function initAutocomplete() {
+  const inp = document.getElementById('ask-query');
+  const list = document.getElementById('ask-autocomplete');
+  if (!inp || !list) return;
+
+  let acTimer = null;
+  inp.addEventListener('input', () => {
+    const val = inp.value.trim();
+    clearTimeout(acTimer);
+    if (val.length < 2) {
+      hideAutocomplete();
+      return;
+    }
+    acTimer = setTimeout(async () => {
+      try {
+        const resp = await fetch(`/api/items/suggestions?q=${encodeURIComponent(val)}&limit=6`);
+        const data = await resp.json();
+        renderAutocomplete(data.suggestions || []);
+      } catch {
+        hideAutocomplete();
+      }
+    }, 120);
+  });
+
+  inp.addEventListener('keydown', (e) => {
+    if (list.classList.contains('hidden') || !acItems.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      acIndex = (acIndex + 1) % acItems.length;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      acIndex = (acIndex - 1 + acItems.length) % acItems.length;
+    } else if (e.key === 'Enter' && acIndex >= 0) {
+      e.preventDefault();
+      inp.value = acItems[acIndex].item;
+      handleAskSubmit();
+      return;
+    } else if (e.key === 'Escape') {
+      hideAutocomplete();
+      return;
+    } else {
+      return;
+    }
+
+    list.querySelectorAll('.autocomplete-item').forEach((el, idx) => {
+      el.classList.toggle('is-highlighted', idx === acIndex);
+    });
+  });
+
+  inp.addEventListener('blur', () => setTimeout(hideAutocomplete, 150));
+}
+
+function initProfileTabs() {
+  document.querySelectorAll('.profile-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.profile;
+      document.querySelectorAll('.profile-tab').forEach((el) => {
+        const active = el.dataset.profile === target;
+        el.setAttribute('aria-selected', String(active));
+        el.classList.toggle('bg-white', active);
+        el.classList.toggle('text-slate-900', active);
+        el.classList.toggle('shadow-xs', active);
+        el.classList.toggle('font-semibold', active);
+        el.classList.toggle('text-slate-600', !active);
+      });
+      document.querySelectorAll('.profile-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `profile-panel-${target}`);
+      });
+    });
+  });
+}
+
 function initScrollHeader() {
   const header = document.getElementById('site-header');
   if (!header) return;
@@ -435,7 +826,7 @@ function initScrollHeader() {
 
 function initSuggestModal() {
   const modal = document.getElementById('suggest-modal');
-  document.getElementById('open-suggest-btn')?.addEventListener('click', () => modal?.classList.remove('hidden'));
+  document.getElementById('open-suggest-btn')?.addEventListener('click', () => openSuggestModal());
   document.getElementById('close-suggest-btn')?.addEventListener('click', () => modal?.classList.add('hidden'));
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) modal.classList.add('hidden');
@@ -476,6 +867,8 @@ function initSuggestModal() {
 async function bootstrap() {
   if (window.lucide) window.lucide.createIcons();
   initScrollHeader();
+  initAutocomplete();
+  initProfileTabs();
   initSuggestModal();
 
   // Mapa Leaflet gratuito (OpenStreetMap estilizado via CSS para visual limpo)
@@ -486,6 +879,10 @@ async function bootstrap() {
     maxZoom: 19,
   }).addTo(mapInstance);
   markersLayer = L.layerGroup().addTo(mapInstance);
+
+  // Alternância Mapa / Lista
+  document.getElementById('view-mode-map')?.addEventListener('click', () => setMapOrListMode('map'));
+  document.getElementById('view-mode-list')?.addEventListener('click', () => setMapOrListMode('list'));
 
   // Eventos do Buscador
   document.getElementById('ask-form')?.addEventListener('submit', (e) => {
@@ -559,6 +956,7 @@ async function bootstrap() {
           .bindTooltip('Você está aqui')
           .addTo(mapInstance);
 
+        renderListView(currentPoints);
         const withCoords = currentPoints.filter((p) => p.latitude && p.longitude);
         if (withCoords.length) {
           withCoords.sort(
