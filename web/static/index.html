@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recicla Friburgo · SIMIRS — Saiba o que fazer com seu resíduo</title>
+  <title>Recicla Friburgo · SIMIRS — Guia de Descarte em Nova Friburgo</title>
+  <meta name="description" content="Saiba o que fazer com seu resíduo em Nova Friburgo. Guia cívico acolhedor de reciclagem, eletrônicos, vidro, lâmpadas e remédios." />
 
+  <!-- Google Fonts: Bricolage Grotesque + DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -15,13 +17,25 @@
       theme: {
         extend: {
           colors: {
-            civic: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-            }
+            paper: '#F8F6F1',
+            surface: '#FFFFFF',
+            band: '#EFECE4',
+            hairline: '#E2DDD3',
+            ink: '#16211B',
+            muted: '#55625A',
+            forest: '#1D6342',
+            'forest-dark': '#164F34',
+            'forest-soft': '#E7F3EC',
+            terracotta: '#D4623A',
+            'terracotta-soft': '#FAEBE5',
+            ochre: '#C48329',
+            'ochre-soft': '#FAF1E1',
+            'slate-blue': '#3B6278',
+            'slate-blue-soft': '#E8F0F4',
+          },
+          fontFamily: {
+            display: ['Bricolage Grotesque', 'DM Sans', 'sans-serif'],
+            sans: ['DM Sans', 'sans-serif'],
           }
         }
       }
@@ -34,242 +48,283 @@
 
   <link rel="stylesheet" href="/static/css/custom.css" />
 </head>
-<body class="bg-white text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bg-paper text-ink antialiased selection:bg-forest-soft selection:text-forest">
 
-  <!-- NAVBAR FIXA ENXUTA (60px) -->
-  <header id="site-header" class="site-header fixed top-0 inset-x-0 z-[1000] h-[60px] bg-white/80 backdrop-blur border-b border-transparent">
+  <!-- NAVBAR ACOLHEDORA (64px) -->
+  <header class="fixed top-0 inset-x-0 z-[1000] h-16 bg-paper/95 border-b border-hairline">
     <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-      <a href="#perguntar" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-8 h-8 rounded-lg bg-civic-700 text-white flex items-center justify-center">
-          <i data-lucide="recycle" class="w-4 h-4"></i>
+      <a href="#consultar" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-9 h-9 rounded-full bg-forest-soft text-forest flex items-center justify-center group-hover:bg-forest group-hover:text-surface transition-colors">
+          <i data-lucide="leaf" class="w-4 h-4" stroke-width="1.75"></i>
         </span>
-        <span class="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
-          Recicla Friburgo <span class="text-slate-300 font-normal">·</span> <span class="text-civic-700">SIMIRS</span>
-        </span>
+        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-ink">Recicla Friburgo</span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-[14px] font-medium text-slate-600" aria-label="Navegação principal">
-        <a href="#perguntar" class="hover:text-slate-900 transition-colors">Perguntar à IA</a>
-        <a href="#mapa" class="hover:text-slate-900 transition-colors">Mapa de Pontos</a>
-        <a href="#perfis" class="hover:text-slate-900 transition-colors">Para Toda a Cidade</a>
-        <a href="#iniciativas" class="hover:text-slate-900 transition-colors">Iniciativas Locais</a>
+      <!-- Links Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted" aria-label="Navegação principal">
+        <a href="#consultar" class="hover:text-ink transition-colors">Consultar</a>
+        <a href="#mapa" class="hover:text-ink transition-colors">Mapa</a>
+        <a href="#quem-faz" class="hover:text-ink transition-colors">Quem Faz</a>
+        <a href="/dados" class="px-4 py-2 rounded-full border border-hairline bg-surface hover:bg-forest-soft hover:border-forest/30 hover:text-forest text-ink text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+          <span>Dados da Cidade</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+        </a>
       </nav>
 
-      <a href="/dados"
-        class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 hover:text-civic-700 bg-slate-50 hover:bg-emerald-50 border border-slate-200 transition-colors shrink-0">
-        Dados da Cidade
-      </a>
+      <!-- Menu Mobile -->
+      <div class="flex md:hidden items-center gap-2.5">
+        <a href="/dados" class="px-3.5 py-1.5 rounded-full border border-hairline bg-surface text-ink text-xs font-medium">Dados</a>
+        <button id="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false"
+          class="p-2 rounded-xl border border-hairline bg-surface text-ink">
+          <i data-lucide="menu" class="w-4 h-4" stroke-width="1.75"></i>
+        </button>
+      </div>
     </div>
+
+    <nav id="mobile-nav-drawer" class="hidden md:hidden bg-surface border-b border-hairline px-4 py-3 space-y-2 text-sm font-medium text-ink">
+      <a href="#consultar" class="mobile-nav-link block py-1.5">Consultar destino</a>
+      <a href="#mapa" class="mobile-nav-link block py-1.5">Mapa de pontos</a>
+      <a href="#quem-faz" class="mobile-nav-link block py-1.5">Quem faz na cidade</a>
+      <a href="/dados" class="block py-1.5 text-forest font-semibold">Dados da Cidade →</a>
+    </nav>
   </header>
 
-  <main>
-    <!-- SEÇÃO 1: HERO + AGENTE TIRA-DÚVIDAS COM AUTOCOMPLETE + FAIXA DE FONTES -->
-    <section id="perguntar" class="pt-28 pb-14 sm:pt-36 sm:pb-20 px-4 sm:px-6 bg-gradient-to-b from-emerald-50/55 via-white to-white">
-      <div class="max-w-3xl mx-auto text-center">
-        <h1 class="hero-title font-display font-extrabold text-slate-900">
-          Saiba o que fazer com seu resíduo em Nova Friburgo.
-        </h1>
-        <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Consulte como separar peça por peça e encontre pontos reais para recicláveis, eletrônicos, vidro, lâmpadas e remédios.
-        </p>
+  <main class="pt-16">
+    <!-- SEÇÃO 01: HERO ASSIMÉTRICO + BUSCADOR TÁTIL -->
+    <section id="consultar" class="hero-topo-surface border-b border-hairline">
+      <!-- Curvas topográficas sutis da Serra -->
+      <svg class="hero-topo-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#1D6342" stroke-width="1.15" opacity="0.05">
+          <path d="M-120,140 C160,60 320,210 560,150 C820,85 1040,20 1560,120" />
+          <path d="M-120,205 C190,115 360,265 610,195 C870,125 1090,75 1560,175" />
+          <path d="M-120,275 C220,180 410,320 670,250 C920,180 1150,140 1560,245" />
+          <path d="M-120,355 C240,255 460,390 730,315 C980,245 1210,215 1560,320" />
+          <path d="M-120,440 C270,340 500,465 790,390 C1040,325 1270,305 1560,410" />
+          <path d="M-120,530 C300,435 550,550 850,470 C1100,405 1320,400 1560,505" />
+          <path d="M-120,625 C340,535 610,645 920,565 C1170,500 1370,505 1560,610" />
+          <path d="M880,-40 C990,120 1170,190 1340,140 C1450,105 1500,40 1580,-10" />
+        </g>
+      </svg>
 
-        <!-- Buscador amplo com autocomplete instantâneo -->
-        <form id="ask-form" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-[0_12px_36px_rgba(15,23,42,0.06)] p-2.5 sm:p-3 text-left" autocomplete="off">
-          <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
-            <div class="relative flex-1">
-              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="ask-query" type="text"
-                placeholder="Digite o item. Ex: caixa de pizza, vidro, celular velho, óleo de cozinha"
-                aria-autocomplete="list" aria-controls="ask-autocomplete"
-                class="w-full pl-11 pr-3 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700 focus:bg-white transition-colors" />
-              <!-- Dropdown de sugestões instantâneas -->
-              <ul id="ask-autocomplete" role="listbox"
-                class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-64 overflow-y-auto thin-scroll divide-y divide-slate-100">
-              </ul>
+      <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-20">
+        <!-- Hero assimétrico em 12 colunas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+          <div class="lg:col-span-7">
+            <span class="inline-block rounded-full bg-forest-soft text-forest px-3.5 py-1 text-xs font-medium mb-4">
+              Guia de descarte · Nova Friburgo
+            </span>
+            <h1 class="font-display text-4xl md:text-6xl font-bold leading-[1.06] tracking-tight text-ink">
+              Saiba o destino certo do seu resíduo — e onde entregar em <span class="text-forest">Nova Friburgo.</span>
+            </h1>
+          </div>
+          <div class="lg:col-span-5 lg:pb-1">
+            <p class="text-base text-muted leading-relaxed">
+              A cidade já conta com pontos confiáveis para recicláveis secos, eletrônicos, vidro, lâmpadas e remédios. Ainda assim, a mistura na fonte faz perder 4 de cada 10 sacolas na Usina de Córrego Dantas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Caixa de Busca (Protagonista tátil em branco puro, rounded-2xl e sombra muito suave) -->
+        <div class="mt-10 bg-surface rounded-2xl border border-hairline shadow-[0_10px_30px_rgba(22,33,27,0.06)]">
+          <form id="ask-form" class="p-4 sm:p-5" autocomplete="off">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+              <div class="lg:col-span-6 relative">
+                <label for="ask-query" class="sr-only">Digite o resíduo</label>
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75"></i>
+                <input id="ask-query" type="text"
+                  placeholder="Ex: vidro quebrado, carregador velho, caixa de pizza..."
+                  aria-autocomplete="list" aria-controls="ask-autocomplete"
+                  class="w-full h-12 pl-10 pr-3 text-[15px] text-ink placeholder:text-muted/70 bg-paper/70 border border-hairline rounded-xl focus:outline-none focus:border-forest focus:bg-surface transition-colors" />
+                <ul id="ask-autocomplete" role="listbox"
+                  class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-surface border border-hairline rounded-xl shadow-[0_10px_30px_rgba(22,33,27,0.08)] max-h-64 overflow-y-auto thin-scroll divide-y divide-hairline overflow-hidden">
+                </ul>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="ask-bairro" class="sr-only">Seu bairro</label>
+                <select id="ask-bairro"
+                  class="w-full h-12 px-3.5 text-sm text-ink bg-paper/70 border border-hairline rounded-xl focus:outline-none focus:border-forest">
+                  <option value="Não informado">Seu bairro (opcional)</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3 flex items-stretch gap-2">
+                <label title="Anexar foto do resíduo"
+                  class="w-12 h-12 shrink-0 border border-hairline bg-paper/70 hover:bg-forest-soft hover:text-forest text-ink inline-flex items-center justify-center rounded-xl cursor-pointer transition-colors">
+                  <i data-lucide="camera" class="w-4 h-4" stroke-width="1.75"></i>
+                  <input id="ask-image" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button id="ask-submit-btn" type="submit"
+                  class="flex-1 h-12 px-5 bg-forest hover:bg-forest-dark text-surface text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors">
+                  <span>Consultar destino</span>
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <select id="ask-bairro" aria-label="Seu bairro"
-                class="flex-1 sm:w-44 py-3 px-3 text-[14px] text-slate-700 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700">
-                <option value="Não informado">Seu bairro</option>
-              </select>
+            <!-- Prévia da foto anexada -->
+            <div id="ask-preview-bar" class="hidden mt-3 pt-3 border-t border-hairline flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img id="ask-preview-img" src="" alt="Prévia da imagem" class="w-11 h-11 object-cover border border-hairline rounded-lg" />
+                <span id="ask-preview-name" class="text-xs font-medium text-muted truncate">Foto anexada para análise em memória</span>
+              </div>
+              <button type="button" id="ask-clear-img" class="text-xs font-semibold text-terracotta hover:underline shrink-0">Remover</button>
+            </div>
 
-              <label title="Enviar foto do resíduo"
-                class="h-[46px] px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 inline-flex items-center justify-center cursor-pointer transition-colors shrink-0">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <input id="ask-image" type="file" accept="image/*" capture="environment" class="hidden" />
-              </label>
-
-              <button id="ask-submit-btn" type="submit"
-                class="h-[46px] px-5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 transition-colors shrink-0">
-                <span>Consultar</span>
+            <!-- Chips clicáveis em pílulas com ícones Lucide finos de 14px -->
+            <div class="mt-4 pt-3.5 border-t border-hairline flex flex-wrap items-center gap-2">
+              <span class="text-xs font-medium text-muted mr-1">Dúvidas comuns</span>
+              <button type="button" data-ask-chip="Garrafa de vidro" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="glass-water" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Vidro</span>
+              </button>
+              <button type="button" data-ask-chip="Celular velho ou cabo USB" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Eletrônicos</span>
+              </button>
+              <button type="button" data-ask-chip="Lâmpada fluorescente ou LED" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Lâmpada</span>
+              </button>
+              <button type="button" data-ask-chip="Caixa de pizza engordurada" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="pizza" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Caixa de pizza</span>
+              </button>
+              <button type="button" data-ask-chip="Óleo de cozinha usado" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="droplet" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Óleo de cozinha</span>
+              </button>
+              <button type="button" data-ask-chip="Remédio vencido" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="pill" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Remédio vencido</span>
+              </button>
+              <button type="button" data-ask-chip="Isopor" class="ask-chip px-3 py-1.5 rounded-full bg-paper hover:bg-forest-soft hover:text-forest border border-hairline text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="box" class="w-3.5 h-3.5" stroke-width="1.6"></i><span>Isopor</span>
               </button>
             </div>
-          </div>
+          </form>
 
-          <div id="ask-preview-bar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3 px-1">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <img id="ask-preview-img" src="" alt="Prévia da foto enviada" class="w-11 h-11 rounded-lg object-cover border border-slate-200" />
-              <span id="ask-preview-name" class="text-[13px] text-slate-600 truncate">Foto anexada para análise em memória</span>
+          <!-- Cartão de Resposta da IA -->
+          <div id="ask-result" class="hidden border-t border-hairline"></div>
+        </div>
+
+        <!-- 3 KPIs acolhedores em cards leves bg-white/80 rounded-xl -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-surface/80 rounded-xl border border-hairline p-5">
+            <span class="inline-block rounded-full bg-terracotta-soft text-terracotta px-2.5 py-0.5 text-xs font-medium">
+              Contaminação na usina
+            </span>
+            <div class="font-display text-2xl sm:text-[26px] font-bold text-ink mt-2.5 leading-tight">
+              4 em cada 10 sacolas
             </div>
-            <button type="button" id="ask-clear-img" class="text-[13px] font-medium text-red-600 hover:underline shrink-0">Remover</button>
-          </div>
-        </form>
-
-        <!-- Chips clicáveis rápidos -->
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <button type="button" data-ask-chip="Garrafa de vidro" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Vidro</button>
-          <button type="button" data-ask-chip="Celular velho ou cabo USB" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Celular / Cabo</button>
-          <button type="button" data-ask-chip="Lâmpada fluorescente ou LED" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Lâmpada</button>
-          <button type="button" data-ask-chip="Caixa de pizza engordurada" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Caixa de Pizza</button>
-          <button type="button" data-ask-chip="Óleo de cozinha usado" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Óleo de Cozinha</button>
-          <button type="button" data-ask-chip="Remédio vencido" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Remédio Vencido</button>
-          <button type="button" data-ask-chip="Isopor" class="ask-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 hover:text-civic-700 border border-slate-200 transition-colors">Isopor</button>
-        </div>
-
-        <!-- Cartão de Resposta da IA (com guia peça a peça e feedback de demanda reprimida) -->
-        <div id="ask-result" class="hidden mt-8 text-left"></div>
-
-        <!-- Faixa discreta de credibilidade das fontes verificadas -->
-        <div class="mt-10 pt-6 border-t border-slate-200/70">
-          <p class="text-[13px] text-slate-500">
-            Dados unificados e auditados de
-            <span class="font-semibold text-slate-700">Base EBMA</span> ·
-            <span class="font-semibold text-slate-700">PMGIRS / FIPE 2024</span> ·
-            <span class="font-semibold text-slate-700">Reciclotron UFF</span> ·
-            <span class="font-semibold text-slate-700">SustentARP</span> ·
-            <span class="font-semibold text-slate-700">Sistema Reciclus</span> ·
-            <span class="font-semibold text-slate-700">IBGE</span>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SEÇÃO 2: FAIXA EDITORIAL VERDE-FLORESTA ESCURO ("POR QUE SEPARAR CERTO MUDA NOVA FRIBURGO") -->
-    <section class="forest-band py-16 sm:py-20 px-4 sm:px-6">
-      <div class="max-w-6xl mx-auto">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-10 border-b border-white/15">
-          <div class="max-w-2xl">
-            <h2 class="section-heading font-display font-bold text-white">Por que separar certo muda Nova Friburgo</h2>
-            <p class="mt-2 text-[15px] text-emerald-100/85 leading-relaxed">
-              O maior gargalo da reciclagem local não é falta de vontade, mas falta de informação clara no momento do descarte e transparência sobre o que acontece depois.
-            </p>
-          </div>
-          <a href="/dados" class="text-[14px] font-semibold text-emerald-300 hover:text-white inline-flex items-center gap-1.5 transition-colors shrink-0">
-            Explorar os dados completos da cidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/15 pt-8">
-          <div class="pb-6 md:pb-0 md:pr-8">
-            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">4 em cada 10</div>
-            <h3 class="font-display font-bold text-base text-white mt-2">Sacolas perdidas por contaminação</h3>
-            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
-              8 toneladas por mês (96 toneladas por ano) chegam sujas de comida ou lixo comum à Usina de Córrego Dantas e voltam para a vala do aterro.
+            <p class="text-[13px] text-muted mt-1.5 leading-relaxed">
+              8 toneladas por mês (96 t/ano) voltam para o aterro por mistura com restos de comida ou rejeitos.
             </p>
           </div>
 
-          <div class="py-6 md:py-0 md:px-8">
-            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">92,8%</div>
-            <h3 class="font-display font-bold text-base text-white mt-2">Lotação dos contêineres atuais</h3>
-            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
-              A rede pública trabalha no limite físico e ainda deixa distritos inteiros descobertos, como Riograndina (0 litros instalados).
+          <div class="bg-surface/80 rounded-xl border border-hairline p-5">
+            <span class="inline-block rounded-full bg-ochre-soft text-ochre px-2.5 py-0.5 text-xs font-medium">
+              Limite físico dos pontos
+            </span>
+            <div class="font-display text-2xl sm:text-[26px] font-bold text-ink mt-2.5 leading-tight">
+              92,8% de lotação
+            </div>
+            <p class="text-[13px] text-muted mt-1.5 leading-relaxed">
+              A rede pública opera quase cheia enquanto distritos como Riograndina ainda seguem sem ponto fixo.
             </p>
           </div>
 
-          <div class="pt-6 md:pt-0 md:pl-8">
-            <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-300">47 pontos</div>
-            <h3 class="font-display font-bold text-base text-white mt-2">Rede unificada e verificada pela cidade</h3>
-            <p class="text-[14px] text-emerald-100/80 mt-1.5 leading-relaxed">
-              Reunimos Ecopontos públicos, 17 totens Reciclotron (UFF), SustentARP, Reciclus e iniciativas locais com confirmação comunitária de 7 dias.
+          <div class="bg-surface/80 rounded-xl border border-hairline p-5">
+            <span class="inline-block rounded-full bg-forest-soft text-forest px-2.5 py-0.5 text-xs font-medium">
+              Rede mapeada na cidade
+            </span>
+            <div class="font-display text-2xl sm:text-[26px] font-bold text-ink mt-2.5 leading-tight">
+              47 pontos · 53 iniciativas
+            </div>
+            <p class="text-[13px] text-muted mt-1.5 leading-relaxed">
+              Base EBMA, PMGIRS/FIPE 2024, Reciclotron (UFF), SustentARP, Reciclus e parceiros locais reunidos.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SEÇÃO 3: MAPA INTERATIVO + ALTERNÂNCIA MAPA / LISTA + VERIFICAÇÃO NO DRAWER -->
-    <section id="mapa" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-b border-slate-200/80">
+    <!-- SEÇÃO 02: MAPA DE PONTOS DE CONFIANÇA (#EFECE4) -->
+    <section id="mapa" class="bg-band border-b border-hairline py-16 sm:py-20 px-4 sm:px-6">
       <div class="max-w-6xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <h2 class="section-heading font-display font-bold text-slate-900">Encontre onde entregar perto de você</h2>
-            <p class="mt-1.5 text-[15px] text-slate-600 max-w-2xl">
-              Clique em qualquer ponto para ver regras de entrega, traçar rota no Google Maps ou confirmar como encontrou o equipamento hoje.
-            </p>
+            <span class="inline-block text-xs font-semibold text-forest mb-1.5">Mapa interativo</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              Onde descartar sem dar viagem perdida
+            </h2>
           </div>
+
           <div class="flex items-center gap-2.5 self-start md:self-auto">
-            <!-- Alternância segmentada Mapa / Lista -->
-            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl" role="tablist" aria-label="Modo de visualização dos pontos">
+            <div class="inline-flex p-1 rounded-full border border-hairline bg-surface" role="tablist" aria-label="Modo de visualização">
               <button type="button" id="view-mode-map" role="tab" aria-selected="true"
-                class="px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-white text-slate-900 shadow-xs transition-colors">Mapa</button>
+                class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-forest text-surface transition-colors">Mapa</button>
               <button type="button" id="view-mode-list" role="tab" aria-selected="false"
-                class="px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Lista</button>
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink transition-colors">Lista</button>
             </div>
             <button id="btn-near-me" type="button"
-              class="px-4 py-2 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold inline-flex items-center gap-2 transition-colors shrink-0">
-              <i data-lucide="locate-fixed" class="w-4 h-4"></i> Perto de mim
+              class="px-4 py-2 bg-forest hover:bg-forest-dark text-surface rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="locate-fixed" class="w-4 h-4" stroke-width="1.75"></i>
+              <span>Perto de mim</span>
             </button>
           </div>
         </div>
 
-        <!-- Pílulas de filtro por tipo de resíduo -->
+        <!-- Filtros em pílulas arredondadas -->
         <div class="space-y-3 mb-5">
           <div class="flex items-center gap-2 overflow-x-auto pb-1 thin-scroll" role="group" aria-label="Filtrar por tipo de resíduo">
-            <button type="button" data-cat="" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-semibold bg-slate-900 text-white shrink-0 transition-colors">Todos</button>
-            <button type="button" data-cat="secos" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-medium bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 shrink-0 transition-colors">Ecopontos (Secos)</button>
-            <button type="button" data-cat="eletronicos" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-medium bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 shrink-0 transition-colors">Eletrônicos (Reciclotron)</button>
-            <button type="button" data-cat="vidro" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-medium bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 shrink-0 transition-colors">Vidro &amp; Especiais (SustentARP)</button>
-            <button type="button" data-cat="lampadas" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-medium bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 shrink-0 transition-colors">Lâmpadas</button>
-            <button type="button" data-cat="organicos" class="cat-pill px-3.5 py-2 rounded-full text-[13px] font-medium bg-white hover:bg-lime-50 text-slate-700 border border-slate-200 shrink-0 transition-colors">Orgânicos</button>
+            <button type="button" data-cat="" class="cat-pill px-4 py-2 rounded-full border border-forest bg-forest text-surface text-xs font-semibold shrink-0 transition-colors">Todos</button>
+            <button type="button" data-cat="secos" class="cat-pill px-4 py-2 rounded-full border border-hairline bg-surface text-ink hover:bg-forest-soft hover:text-forest text-xs font-medium shrink-0 transition-colors">Ecopontos</button>
+            <button type="button" data-cat="eletronicos" class="cat-pill px-4 py-2 rounded-full border border-hairline bg-surface text-ink hover:bg-forest-soft hover:text-forest text-xs font-medium shrink-0 transition-colors">Eletrônicos</button>
+            <button type="button" data-cat="vidro" class="cat-pill px-4 py-2 rounded-full border border-hairline bg-surface text-ink hover:bg-forest-soft hover:text-forest text-xs font-medium shrink-0 transition-colors">Vidro e Especiais</button>
+            <button type="button" data-cat="lampadas" class="cat-pill px-4 py-2 rounded-full border border-hairline bg-surface text-ink hover:bg-forest-soft hover:text-forest text-xs font-medium shrink-0 transition-colors">Lâmpadas</button>
+            <button type="button" data-cat="organicos" class="cat-pill px-4 py-2 rounded-full border border-hairline bg-surface text-ink hover:bg-forest-soft hover:text-forest text-xs font-medium shrink-0 transition-colors">Orgânicos</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
               <input id="map-search" type="text" placeholder="Filtrar por rua, praça ou parceiro..."
-                class="w-full sm:w-72 px-3.5 py-2 text-[14px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700" />
+                class="w-full sm:w-72 px-3.5 py-2 text-sm bg-surface border border-hairline rounded-xl text-ink placeholder:text-muted/70 focus:outline-none focus:border-forest" />
               <select id="map-bairro" aria-label="Filtrar mapa por bairro"
-                class="px-3 py-2 text-[14px] bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-civic-700">
+                class="px-3.5 py-2 text-sm bg-surface border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest">
                 <option value="">Todos os bairros</option>
               </select>
             </div>
 
-            <div class="flex flex-wrap items-center gap-4 text-[13px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-4 text-[13px] text-muted">
               <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="toggle-pev-attention" type="checkbox" checked class="rounded border-slate-300 text-civic-700" />
-                <span>Mostrar PEVs 1.000L sob atenção</span>
+                <input id="toggle-pev-attention" type="checkbox" checked class="accent-forest rounded" />
+                <span>PEVs 1.000L sob atenção</span>
               </label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="toggle-restricted" type="checkbox" class="rounded border-slate-300 text-civic-700" />
+                <input id="toggle-restricted" type="checkbox" class="accent-forest rounded" />
                 <span>Pontos restritos</span>
               </label>
-              <span id="map-counter" class="font-semibold text-slate-800">Carregando...</span>
+              <span id="map-counter" class="text-xs font-semibold text-ink">Carregando...</span>
             </div>
           </div>
         </div>
 
-        <!-- Palco do Mapa + Visão de Lista + Drawer / Bottom Sheet -->
-        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm h-[540px] sm:h-[600px]">
+        <!-- Container do Mapa rounded-2xl + Drawer rounded-2xl -->
+        <div class="relative rounded-2xl border border-hairline bg-surface overflow-hidden h-[540px] sm:h-[600px] shadow-[0_8px_28px_rgba(22,33,27,0.05)]">
           <div id="unified-map" class="w-full h-full z-0"></div>
 
-          <!-- Visão de Lista ordenada (ideal para mobile e regiões adensadas como o Centro) -->
-          <div id="points-list-view" class="hidden absolute inset-0 z-[500] bg-white overflow-y-auto thin-scroll divide-y divide-slate-100"></div>
+          <!-- Visão de Lista -->
+          <div id="points-list-view" class="hidden absolute inset-0 z-[500] bg-surface overflow-y-auto thin-scroll divide-y divide-hairline"></div>
 
           <!-- Legenda compacta -->
-          <div id="map-legend" class="hidden sm:flex absolute bottom-3 left-3 z-[450] bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2 items-center gap-3.5 text-[13px] text-slate-700 shadow-sm">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-civic-700"></span> Ecoponto 2.500L</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Eletrônicos</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600"></span> Vidro/Especiais</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-600"></span> Lâmpadas</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-amber-500 bg-white"></span> PEV 1.000L (conferir)</span>
+          <div id="map-legend" class="hidden sm:flex absolute bottom-3 left-3 z-[450] bg-surface border border-hairline rounded-full px-4 py-2 items-center gap-4 text-xs font-medium text-ink shadow-[0_4px_14px_rgba(22,33,27,0.06)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-forest inline-block"></span> Ecoponto</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-blue inline-block"></span> Eletrônicos</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ochre inline-block"></span> Vidro e lâmpadas</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-terracotta inline-block"></span> PEV 1.000L (conferir)</span>
           </div>
 
-          <!-- Drawer Lateral (Desktop) / Bottom Sheet (Mobile) com Verificação Comunitária -->
-          <aside id="point-drawer" class="point-drawer drawer-closed fixed md:absolute bottom-0 md:bottom-3 left-0 right-0 md:left-auto md:right-3 md:top-3 md:w-[400px] z-[600] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[84vh] md:max-h-none overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-              <span id="drawer-category-line" class="text-[13px] font-semibold text-civic-700 truncate">Detalhes do ponto</span>
-              <button id="close-drawer-btn" type="button" aria-label="Fechar detalhes" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                <i data-lucide="x" class="w-4 h-4"></i>
+          <!-- Drawer Lateral (Desktop) / Gaveta Inferior (Mobile) -->
+          <aside id="point-drawer" class="point-drawer drawer-closed fixed md:absolute bottom-0 md:bottom-3 left-0 right-0 md:left-auto md:right-3 md:top-3 md:w-[400px] z-[600] bg-surface border border-hairline rounded-t-2xl md:rounded-2xl shadow-[0_14px_36px_rgba(22,33,27,0.12)] flex flex-col max-h-[84vh] md:max-h-none overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-2 bg-paper">
+              <span id="drawer-partner-mono" class="text-xs font-semibold text-forest truncate">Detalhes do ponto</span>
+              <button id="close-drawer-btn" type="button" aria-label="Fechar detalhes"
+                class="p-1.5 rounded-full text-muted hover:text-ink hover:bg-band transition-colors">
+                <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
               </button>
             </div>
             <div id="drawer-body" class="p-5 overflow-y-auto thin-scroll space-y-4 flex-1"></div>
@@ -278,198 +333,145 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 4: "FEITO PARA TODA A CIDADE" (3 PERFIS INTERATIVOS ESTILO SCRAPP) -->
-    <section id="perfis" class="py-16 sm:py-20 px-4 sm:px-6 bg-white border-b border-slate-200/80">
+    <!-- SEÇÃO 03: QUEM JÁ FAZ DIFERENTE NA CIDADE (CARDS ROUNDED-XL COM GAP-5) -->
+    <section id="quem-faz" class="bg-paper py-16 sm:py-20 px-4 sm:px-6">
       <div class="max-w-6xl mx-auto">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div class="max-w-2xl">
-            <h2 class="section-heading font-display font-bold text-slate-900">Feito para toda a cidade</h2>
-            <p class="mt-1.5 text-[15px] text-slate-600">
-              Escolha seu perfil para acessar ferramentas práticas de educação, comunicação em condomínios ou controle social.
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-10">
+          <div class="lg:col-span-7">
+            <span class="inline-block text-xs font-semibold text-forest mb-1.5">Território e parceiros</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              Quem já faz diferente em Nova Friburgo
+            </h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-muted leading-relaxed">
+              Universidades, espaços culturais, cooperativas e comércios mantêm pontos confiáveis para materiais que ainda não entram na coleta convencional.
             </p>
           </div>
-
-          <!-- Seletor segmentado de 3 perfis -->
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start" role="tablist" aria-label="Selecionar perfil de uso">
-            <button type="button" data-profile="moradores" role="tab" aria-selected="true"
-              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-semibold bg-white text-slate-900 shadow-xs transition-colors">Moradores</button>
-            <button type="button" data-profile="sindicos" role="tab" aria-selected="false"
-              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Síndicos e Escolas</button>
-            <button type="button" data-profile="gestores" role="tab" aria-selected="false"
-              class="profile-tab px-3.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Gestores e COMMAM</button>
-          </div>
         </div>
 
-        <!-- Perfil 1: Moradores (Como funciona em 3 passos) -->
-        <div id="profile-panel-moradores" class="profile-panel rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
-          <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-            <div class="pb-5 md:pb-0 md:pr-7">
-              <div class="text-[13px] font-bold text-civic-700">Passo 1</div>
-              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Consulte o item em segundos</h3>
-              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
-                Digite o nome do resíduo ou tire uma foto para ver exatamente o que pode ser reciclado, o que vai no lixo comum e o que exige entrega especial.
-              </p>
-            </div>
-            <div class="py-5 md:py-0 md:px-7">
-              <div class="text-[13px] font-bold text-civic-700">Passo 2</div>
-              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Separe cada peça em 10 segundos</h3>
-              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
-                Retire restos de comida, escorra embalagens e proteja vidros quebrados para evitar que 1 sacola contaminada estrague o lote dos vizinhos.
-              </p>
-            </div>
-            <div class="pt-5 md:pt-0 md:pl-7">
-              <div class="text-[13px] font-bold text-civic-700">Passo 3</div>
-              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Entregue e confirme o ponto</h3>
-              <p class="text-[14px] text-slate-600 mt-2 leading-relaxed">
-                Trace a rota até um ponto confiável e registre em 1 clique se o equipamento estava limpo, misturado ou cheio para ajudar quem vai depois.
-              </p>
-            </div>
-          </div>
-        </div>
+        <!-- Cards rounded-xl espaçados com gap-5 -->
+        <div id="ecosystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-        <!-- Perfil 2: Síndicos, Escolas e Comércios (Gerador Direto de Cartão QR Code PNG) -->
-        <div id="profile-panel-sindicos" class="profile-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7 space-y-4">
-              <h3 class="font-display font-bold text-xl text-slate-900">Crie um Cartão Educativo com QR Code para seu condomínio ou escola</h3>
-              <p class="text-[15px] text-slate-600 leading-relaxed">
-                Escolha o ponto público mais próximo da sua rua para gerar na hora uma arte pronta para imprimir em elevadores, murais escolares ou compartilhar no grupo de WhatsApp dos moradores.
-              </p>
-              <div class="space-y-3 pt-1">
-                <label for="qr-point-select" class="block text-[13px] font-semibold text-slate-700">Selecione o ponto de entrega de referência</label>
-                <select id="qr-point-select"
-                  class="w-full px-3.5 py-2.5 text-[14px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700">
-                  <option value="ECO_01">Praça Dermerval Barbosa Moreira — Centro (Ecoponto 2500L)</option>
-                </select>
-                <a id="qr-download-link" href="/api/points/ECO_01/card.png" download
-                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold transition-colors">
-                  <i data-lucide="download" class="w-4 h-4"></i> Baixar Cartão PNG pronto para WhatsApp e impressão
-                </a>
-              </div>
-            </div>
-            <div class="lg:col-span-5 flex justify-center">
-              <img id="qr-preview-img" src="/api/points/ECO_01/card.png" alt="Prévia do cartão educativo com QR Code"
-                loading="lazy"
-                class="w-full max-w-[270px] rounded-xl border border-slate-200 shadow-md bg-white" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Perfil 3: Gestores, Catadores e COMMAM -->
-        <div id="profile-panel-gestores" class="profile-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-8 space-y-3">
-              <h3 class="font-display font-bold text-xl text-slate-900">Dados auditados para o COMMAM, associações de bairro e planejamento municipal</h3>
-              <p class="text-[15px] text-slate-600 leading-relaxed">
-                Compare a pesagem real da operação EBMA com as metas do PMGIRS 2026 (281,9 t/mês), simule a formalização das 84 famílias de catadores cadastradas no CadÚnico e acompanhe o potencial de receita extra via ICMS Ecológico RJ.
-              </p>
-              <p class="text-[13px] text-slate-500">
-                Inclui a tabela pública de divergências encontradas no Relatório 07 FIPE (Março/2024) e o mapa dos 8 novos Ecopontos sugeridos para eliminar desertos como Riograndina.
-              </p>
-            </div>
-            <div class="lg:col-span-4 flex flex-col gap-2.5">
-              <a href="/dados"
-                class="w-full py-2.5 px-4 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors">
-                Abrir Dados da Cidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </a>
-              <a href="/api/dashboard/export-distritos.csv" download
-                class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="download" class="w-4 h-4 text-civic-700"></i> Baixar diagnóstico dos 8 distritos (CSV)
+        <!-- Cartão QR Code para Condomínios e Escolas -->
+        <div class="mt-10 bg-surface rounded-2xl border border-hairline p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block rounded-full bg-forest-soft text-forest px-3 py-1 text-xs font-medium">
+              Para condomínios e escolas
+            </span>
+            <h3 class="font-display text-2xl font-bold text-ink leading-snug">
+              Gere um cartão educativo com QR Code do ponto mais próximo
+            </h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Imprima para murais de elevadores, salas de aula ou compartilhe no grupo do WhatsApp do bairro. O QR Code leva o morador direto à rota no Google Maps.
+            </p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+              <select id="qr-point-select" aria-label="Escolher ponto para gerar cartão"
+                class="flex-1 h-11 px-3.5 text-sm bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest">
+                <option value="ECO_01">Praça Dermerval Barbosa Moreira — Centro</option>
+              </select>
+              <a id="qr-download-link" href="/api/points/ECO_01/card.png" download
+                class="h-11 px-5 bg-forest hover:bg-forest-dark text-surface rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors shrink-0">
+                <i data-lucide="download" class="w-4 h-4" stroke-width="1.75"></i>
+                <span>Baixar Cartão PNG</span>
               </a>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SEÇÃO 5: ECOSSISTEMA LOCAL & COLABORAÇÃO -->
-    <section id="iniciativas" class="py-16 sm:py-20 px-4 sm:px-6 bg-white">
-      <div class="max-w-6xl mx-auto">
-        <div class="max-w-2xl mb-10">
-          <h2 class="section-heading font-display font-bold text-slate-900">Quem já faz a reciclagem acontecer em Nova Friburgo</h2>
-          <p class="mt-2 text-[15px] text-slate-600 leading-relaxed">
-            Além dos Ecopontos públicos, projetos universitários, cooperativas, farmácias e iniciativas locais recebem materiais específicos que não devem ir para o lixo comum.
-          </p>
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <img id="qr-preview-img" src="/api/points/ECO_01/card.png" alt="Prévia do cartão educativo com QR Code"
+              loading="lazy"
+              class="w-full max-w-[230px] border border-hairline rounded-xl bg-surface" />
+          </div>
         </div>
 
-        <div id="ecosystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-        <!-- Bloco de colaboração comunitária -->
-        <div class="mt-12 rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div class="max-w-xl">
-            <h3 class="font-display font-bold text-lg text-slate-900">Conhece um ponto que recebe vidro, óleo ou eletrônicos?</h3>
-            <p class="mt-1 text-[15px] text-slate-600">
-              Indique lojas, condomínios abertos, associações ou escolas que mantêm pontos ativos para ampliarmos o mapa da cidade.
+        <!-- Faixa acolhedora de colaboração comunitária -->
+        <div class="mt-10 rounded-2xl bg-band border border-hairline p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-display text-xl font-bold text-ink">
+              Conhece um ponto que recebe vidro, óleo ou eletrônicos em Nova Friburgo?
+            </h3>
+            <p class="text-sm text-muted mt-1">
+              Envie o endereço para nossa curadoria comunitária verificar e incluir no mapa público.
             </p>
           </div>
           <button id="open-suggest-btn" type="button"
-            class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-[14px] font-semibold transition-colors shrink-0">
-            Indicar um ponto
+            class="self-start md:self-auto px-5 py-2.5 rounded-full bg-surface border border-hairline text-ink hover:bg-forest hover:text-surface hover:border-forest text-sm font-semibold inline-flex items-center gap-2 transition-colors shrink-0">
+            <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i>
+            <span>Indicar um local</span>
           </button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- RODAPÉ TRANSPARENTE -->
-  <footer class="border-t border-slate-200 bg-slate-50 py-10 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div class="max-w-2xl space-y-2">
-        <div class="font-display font-bold text-slate-900 text-base">Recicla Friburgo · SIMIRS</div>
-        <p class="text-[13px] text-slate-600 leading-relaxed">
-          Observatório independente de educação ambiental, orientação cidadã e controle social de Nova Friburgo. Esta plataforma não substitui nem aciona o despacho operacional da Prefeitura de Nova Friburgo ou da EBMA.
+  <!-- RODAPÉ (#16211B, texto suave #EFECE4) -->
+  <footer class="bg-ink text-band py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+      <div class="md:col-span-8 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-forest text-surface flex items-center justify-center">
+            <i data-lucide="leaf" class="w-4 h-4" stroke-width="1.75"></i>
+          </span>
+          <span class="font-display text-xl font-bold text-surface">Recicla Friburgo</span>
+        </div>
+        <p class="text-sm text-band/85 leading-relaxed max-w-2xl">
+          Observatório independente de educação ambiental, conscientização cidadã e controle social de Nova Friburgo (Protótipo SIMIRS). Esta plataforma não é canal oficial de despacho operacional nem aciona coleta da Prefeitura ou da EBMA.
         </p>
-        <p class="text-[13px] text-slate-500">
-          Fontes: Base operacional EBMA auditada, Relatório 07 FIPE (Mar/2024), IBGE Censo 2022 e mapeamento de iniciativas locais (Abr/2026). Privacidade (LGPD): fotos enviadas são analisadas apenas em memória e nunca gravadas em disco.
+        <p class="text-xs text-band/65 pt-1">
+          Fontes: Base operacional EBMA auditada · PMGIRS / FIPE (Mar/2024) · IBGE Censo 2022 · A Voz da Serra (Abr/2026) · LGPD: fotos processadas apenas em memória.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-4 text-[14px] font-semibold shrink-0">
-        <a href="/dados" class="text-civic-700 hover:text-civic-800 inline-flex items-center gap-1.5">
-          Ver Dados da Cidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      <div class="md:col-span-4 md:text-right">
+        <a href="/dados" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-band/40 text-surface hover:bg-surface hover:text-ink text-sm font-semibold transition-colors">
+          <span>Acessar Dados da Cidade</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="1.75"></i>
         </a>
       </div>
     </div>
   </footer>
 
-  <!-- MODAL: INDICAR NOVO PONTO -->
-  <div id="suggest-modal" class="hidden fixed inset-0 z-[2000] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-display font-bold text-base text-slate-900">Indicar ponto de entrega</h3>
-        <button id="close-suggest-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-4 h-4"></i>
+  <!-- MODAL DE INDICAÇÃO COMUNITÁRIA -->
+  <div id="suggest-modal" class="hidden fixed inset-0 z-[2000] bg-ink/55 flex items-center justify-center p-4">
+    <div class="bg-surface border border-hairline rounded-2xl max-w-lg w-full overflow-hidden shadow-[0_16px_40px_rgba(22,33,27,0.18)]">
+      <div class="px-5 py-4 bg-paper border-b border-hairline flex items-center justify-between">
+        <div>
+          <span class="text-xs font-medium text-forest">Colaboração cidadã</span>
+          <h3 class="font-display text-xl font-bold text-ink mt-0.5">Indicar um local de descarte</h3>
+        </div>
+        <button id="close-suggest-btn" type="button" aria-label="Fechar janela" class="p-1.5 rounded-full text-muted hover:text-ink hover:bg-band">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
         </button>
       </div>
-      <form id="suggest-form" class="p-5 space-y-3.5 text-[14px]">
+      <form id="suggest-form" class="p-5 space-y-4 text-sm">
         <div>
-          <label for="sug-nome" class="block text-[13px] font-semibold text-slate-700 mb-1">Nome do local ou projeto</label>
-          <input id="sug-nome" required type="text" placeholder="Ex: Mercado Central, Associação de Moradores..."
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700" />
+          <label for="sug-nome" class="block text-xs font-semibold text-ink mb-1.5">Nome do local ou iniciativa</label>
+          <input id="sug-nome" required type="text" placeholder="Ex: Associação de Moradores, Mercado..."
+            class="w-full px-3.5 py-2.5 bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="sug-endereco" class="block text-[13px] font-semibold text-slate-700 mb-1">Endereço</label>
+            <label for="sug-endereco" class="block text-xs font-semibold text-ink mb-1.5">Endereço</label>
             <input id="sug-endereco" required type="text" placeholder="Rua e número"
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700" />
+              class="w-full px-3.5 py-2.5 bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest" />
           </div>
           <div>
-            <label for="sug-bairro" class="block text-[13px] font-semibold text-slate-700 mb-1">Bairro / Distrito</label>
+            <label for="sug-bairro" class="block text-xs font-semibold text-ink mb-1.5">Bairro ou distrito</label>
             <input id="sug-bairro" required type="text" placeholder="Ex: Olaria, Lumiar, Riograndina"
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700" />
+              class="w-full px-3.5 py-2.5 bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest" />
           </div>
         </div>
         <div>
-          <label for="sug-residuos" class="block text-[13px] font-semibold text-slate-700 mb-1">Quais resíduos aceita?</label>
-          <input id="sug-residuos" required type="text" placeholder="Ex: Vidro, óleo de cozinha, pilhas, eletrônicos"
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700" />
+          <label for="sug-residuos" class="block text-xs font-semibold text-ink mb-1.5">Materiais recebidos</label>
+          <input id="sug-residuos" required type="text" placeholder="Ex: Vidro, óleo de cozinha, eletrônicos"
+            class="w-full px-3.5 py-2.5 bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest" />
         </div>
         <div>
-          <label for="sug-obs" class="block text-[13px] font-semibold text-slate-700 mb-1">Horário ou observação (opcional)</label>
-          <textarea id="sug-obs" rows="2" placeholder="Ex: Recebe de segunda a sexta, das 9h às 17h"
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-civic-700"></textarea>
+          <label for="sug-obs" class="block text-xs font-semibold text-ink mb-1.5">Horário ou observação (opcional)</label>
+          <textarea id="sug-obs" rows="2" placeholder="Ex: Recebe de segunda a sexta, 9h às 17h"
+            class="w-full px-3.5 py-2.5 bg-paper/70 border border-hairline rounded-xl text-ink focus:outline-none focus:border-forest"></textarea>
         </div>
         <button id="sug-submit-btn" type="submit"
-          class="w-full py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white font-semibold transition-colors">
+          class="w-full py-2.5 bg-forest hover:bg-forest-dark text-surface rounded-xl font-semibold transition-colors">
           Enviar indicação para verificação
         </button>
       </form>
@@ -477,7 +479,7 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast-box" class="hidden fixed bottom-5 right-4 z-[2100] bg-slate-900 text-white text-[13px] font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast-box" class="hidden fixed bottom-5 right-4 z-[2100] bg-ink text-surface text-[13px] font-medium px-4 py-2.5 rounded-xl shadow-[0_8px_24px_rgba(22,33,27,0.18)]"></div>
 
   <script type="module" src="/static/js/landing.js"></script>
 </body>

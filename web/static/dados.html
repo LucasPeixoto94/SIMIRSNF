@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dados da Cidade · Recicla Friburgo (SIMIRS)</title>
+  <meta name="description" content="Raio-X da reciclagem em Nova Friburgo: dados reais EBMA vs. FIPE 2024, 8 distritos e simulador de expansão." />
 
+  <!-- Google Fonts: Bricolage Grotesque + DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -15,13 +17,25 @@
       theme: {
         extend: {
           colors: {
-            civic: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-            }
+            paper: '#F8F6F1',
+            surface: '#FFFFFF',
+            band: '#EFECE4',
+            hairline: '#E2DDD3',
+            ink: '#16211B',
+            muted: '#55625A',
+            forest: '#1D6342',
+            'forest-dark': '#164F34',
+            'forest-soft': '#E7F3EC',
+            terracotta: '#D4623A',
+            'terracotta-soft': '#FAEBE5',
+            ochre: '#C48329',
+            'ochre-soft': '#FAF1E1',
+            'slate-blue': '#3B6278',
+            'slate-blue-soft': '#E8F0F4',
+          },
+          fontFamily: {
+            display: ['Bricolage Grotesque', 'DM Sans', 'sans-serif'],
+            sans: ['DM Sans', 'sans-serif'],
           }
         }
       }
@@ -35,183 +49,199 @@
 
   <link rel="stylesheet" href="/static/css/custom.css" />
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="bg-paper text-ink antialiased selection:bg-forest-soft selection:text-forest">
 
-  <!-- NAVBAR FIXA ENXUTA (60px) -->
-  <header class="fixed top-0 inset-x-0 z-[1000] h-[60px] bg-white/95 backdrop-blur border-b border-slate-200">
+  <!-- NAVBAR ACOLHEDORA (64px) -->
+  <header class="fixed top-0 inset-x-0 z-[1000] h-16 bg-paper/95 border-b border-hairline">
     <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-8 h-8 rounded-lg bg-civic-700 text-white flex items-center justify-center">
-          <i data-lucide="recycle" class="w-4 h-4"></i>
+      <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-9 h-9 rounded-full bg-forest-soft text-forest flex items-center justify-center group-hover:bg-forest group-hover:text-surface transition-colors">
+          <i data-lucide="leaf" class="w-4 h-4" stroke-width="1.75"></i>
         </span>
-        <span class="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
-          Recicla Friburgo <span class="text-slate-300 font-normal">·</span> <span class="text-civic-700">SIMIRS</span>
-        </span>
+        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-ink">Recicla Friburgo</span>
       </a>
 
-      <nav class="flex items-center gap-4 text-[14px] font-medium">
-        <a href="/" class="text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 transition-colors">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao guia
+      <nav class="flex items-center gap-4 text-sm font-medium">
+        <a href="/" class="px-4 py-1.5 rounded-full border border-hairline bg-surface hover:bg-forest-soft hover:text-forest text-ink inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+          <span>Voltar ao guia</span>
         </a>
-        <span class="text-civic-700 font-semibold hidden sm:inline">Dados da Cidade</span>
       </nav>
     </div>
   </header>
 
-  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-10">
-    <!-- Cabeçalho direto no conteúdo analítico -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
+    <!-- Cabeçalho -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Raio-X da reciclagem em Nova Friburgo
+        <span class="inline-block rounded-full bg-forest-soft text-forest px-3 py-1 text-xs font-medium mb-3">
+          Transparência e controle social
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08]">
+          Raio-X da reciclagem em <span class="text-forest">Nova Friburgo</span>
         </h1>
-        <p class="mt-1.5 text-[15px] text-slate-600 max-w-2xl">
-          Números reais da operação municipal cruzados com o diagnóstico oficial do Plano Municipal de Resíduos (FIPE 2024).
+        <p class="mt-3 text-base text-muted max-w-2xl leading-relaxed">
+          Dados reais da coleta na cidade cruzados com o diagnóstico oficial do Plano Municipal de Resíduos (FIPE 2024).
         </p>
       </div>
 
-      <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
-        <button type="button" data-cenario="EBMA" class="cenario-btn px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-white text-slate-900 shadow-xs transition-colors">Pesagem real (EBMA)</button>
-        <button type="button" data-cenario="FIPE" class="cenario-btn px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 transition-colors">Projeção contratual (FIPE)</button>
+      <div class="inline-flex p-1 rounded-full border border-hairline bg-surface self-start shrink-0">
+        <button type="button" data-cenario="EBMA" class="cenario-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-forest text-surface transition-colors">Base real (EBMA)</button>
+        <button type="button" data-cenario="FIPE" class="cenario-btn px-4 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink transition-colors">Projeção (FIPE)</button>
       </div>
     </div>
 
-    <!-- 4 KPIs claros -->
-    <div id="dados-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    <!-- 4 KPIs em cards leves rounded-xl -->
+    <section id="dados-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></section>
 
-    <!-- Gráficos da Situação Atual -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col">
-        <h2 class="font-display font-bold text-base text-slate-900 mb-3">Quanto reciclamos hoje vs. o que a cidade precisa alcançar</h2>
-        <div class="relative h-64 w-full"><canvas id="chart-funnel"></canvas></div>
-        <p class="mt-4 pt-3.5 border-t border-slate-100 text-[13px] text-slate-600 leading-relaxed">
-          <strong class="text-slate-900">Na prática:</strong> Nova Friburgo descarta mais de 2.300 toneladas de recicláveis por mês, mas os 31 contêineres atuais comportam apenas 21,5 toneladas. Hoje cumprimos 4,26% da meta de 2026.
-        </p>
-      </div>
+    <!-- Volume e Contaminação -->
+    <section class="space-y-4">
+      <h2 class="font-display text-2xl font-bold text-ink">Volume atual e perda por contaminação</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-surface border border-hairline rounded-xl p-6 flex flex-col">
+          <h3 class="font-display text-xl font-bold text-ink mb-4">Quanto reciclamos hoje vs. o que a cidade precisa alcançar</h3>
+          <div class="relative h-64 w-full"><canvas id="chart-funnel"></canvas></div>
+          <p class="mt-5 pt-4 border-t border-hairline text-[13px] text-muted leading-relaxed">
+            <strong class="text-ink font-semibold">Na prática:</strong> A cidade gera mais de 2.300 toneladas de recicláveis por mês, mas todos os contêineres somados suportam apenas 21,5 toneladas. Hoje cumprimos 4,26% da meta de 2026.
+          </p>
+        </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col">
-        <h2 class="font-display font-bold text-base text-slate-900 mb-3">De cada 10 sacolas recicláveis, 4 se perdem por contaminação</h2>
-        <div class="relative h-64 w-full"><canvas id="chart-purity"></canvas></div>
-        <p class="mt-4 pt-3.5 border-t border-slate-100 text-[13px] text-slate-600 leading-relaxed">
-          <strong class="text-slate-900">Na prática:</strong> 8 toneladas por mês (96 t/ano) chegam sujas de comida ou lixo de banheiro e voltam para o aterro. Passar de 6 para 8 sacolas limpas a cada 10 recupera <strong>+48 toneladas/ano sem custo de caminhão novo</strong>.
-        </p>
+        <div class="bg-surface border border-hairline rounded-xl p-6 flex flex-col">
+          <h3 class="font-display text-xl font-bold text-ink mb-4">De cada 10 sacolas recicláveis, 4 se perdem por contaminação</h3>
+          <div class="relative h-64 w-full"><canvas id="chart-purity"></canvas></div>
+          <p class="mt-5 pt-4 border-t border-hairline text-[13px] text-muted leading-relaxed">
+            <strong class="text-ink font-semibold">Na prática:</strong> 8 toneladas por mês (96 t/ano) chegam sujas de comida ou rejeito e voltam para o aterro. Passar de 6 para 8 sacolas limpas a cada 10 recupera +48 toneladas por ano sem caminhão novo.
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- 8 Distritos e Bacias -->
     <section class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="section-heading font-display font-bold text-slate-900">Onde existem pontos públicos e quais distritos estão descobertos</h2>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold text-forest">Território e nascentes</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">Distribuição nos 8 distritos e bacias dos rios</h2>
+        </div>
         <a href="/api/dashboard/export-distritos.csv" download
-          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[13px] font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors">
-          <i data-lucide="download" class="w-4 h-4 text-civic-700"></i> Baixar tabela por distrito (CSV)
+          class="px-4 py-2 rounded-full border border-hairline bg-surface hover:bg-forest-soft hover:text-forest text-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="download" class="w-4 h-4" stroke-width="1.75"></i>
+          <span>Baixar tabela por distrito (CSV)</span>
         </a>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-surface border border-hairline rounded-xl p-6 flex flex-col">
           <div class="relative h-72 w-full"><canvas id="chart-districts"></canvas></div>
-          <p class="mt-4 pt-3.5 border-t border-slate-100 text-[13px] text-slate-600 leading-relaxed">
-            <strong class="text-slate-900">Na prática:</strong> Mais de 72% da capacidade instalada está na Sede (1º Distrito), enquanto <strong>Riograndina possui 0 litros</strong> e <strong>Amparo</strong> só conta com 1 ponto em área rural restrita.
+          <p class="mt-5 pt-4 border-t border-hairline text-[13px] text-muted leading-relaxed">
+            <strong class="text-ink font-semibold">Na prática:</strong> Mais de 72% do volume instalado fica concentrado na Sede (1º Distrito), enquanto Riograndina possui 0 litros e Amparo tem apenas 1 ponto em área rural restrita.
           </p>
         </div>
 
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col">
-          <h3 class="font-display font-bold text-base text-slate-900 mb-3">Proteção dos rios e nascentes da cidade</h3>
+        <div class="lg:col-span-5 bg-surface border border-hairline rounded-xl p-6 flex flex-col">
+          <h3 class="font-display text-xl font-bold text-ink mb-4">Proteção dos rios e nascentes</h3>
           <div class="relative h-64 w-full"><canvas id="chart-utps"></canvas></div>
-          <p class="mt-4 pt-3.5 border-t border-slate-100 text-[13px] text-slate-600 leading-relaxed">
-            <strong class="text-slate-900">Na prática:</strong> A bacia do Rio Macaé protege nascentes vitais em Lumiar e São Pedro da Serra sob forte pressão turística e concentra menos de 10% da estrutura de coleta seletiva.
+          <p class="mt-5 pt-4 border-t border-hairline text-[13px] text-muted leading-relaxed">
+            <strong class="text-ink font-semibold">Na prática:</strong> A bacia do Rio Macaé abriga nascentes estratégicas em Lumiar e São Pedro da Serra sob forte fluxo turístico e possui menos de 10% da capacidade de coleta seletiva.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- Simulador de Expansão + Catadores + ICMS Ecológico -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-6">
+    <!-- Simulador de Expansão -->
+    <section class="bg-band border border-hairline rounded-2xl p-6 sm:p-8 space-y-6">
       <div>
-        <h2 class="section-heading font-display font-bold text-slate-900">Simulador: como mais Ecopontos geram renda para catadores e verba para a cidade</h2>
-        <p class="mt-1 text-[15px] text-slate-600">Ajuste os controles abaixo para ver o impacto na meta de 2026, nas 84 famílias de catadores do CadÚnico e no repasse do ICMS Ecológico RJ.</p>
+        <span class="text-xs font-semibold text-forest">Simulador de políticas públicas</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">
+          Como mais Ecopontos geram renda para catadores e verba para a cidade
+        </h2>
+        <p class="mt-1.5 text-sm text-muted max-w-2xl">
+          Ajuste a separação na fonte, a frequência do caminhão e a instalação de novos Ecopontos de 2.500 L para simular a meta de 2026, a inclusão das 84 famílias do CadÚnico e o ICMS Ecológico RJ.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-surface border border-hairline p-5 rounded-xl">
         <div>
-          <div class="flex justify-between text-[13px] font-semibold text-slate-700 mb-1.5">
-            <label for="sim-purity">Qual a qualidade da separação na fonte?</label>
-            <span id="sim-purity-val" class="text-civic-700">80% limpo</span>
+          <div class="flex justify-between items-baseline gap-2 mb-2">
+            <label for="sim-purity" class="text-[13px] font-medium text-ink">Qualidade da separação na fonte</label>
+            <span id="sim-purity-val" class="text-xs font-semibold text-forest">80% limpo</span>
           </div>
-          <input id="sim-purity" type="range" min="60" max="90" step="5" value="80" class="w-full civic-slider" />
+          <input id="sim-purity" type="range" min="60" max="90" step="5" value="80" class="w-full editorial-slider" />
         </div>
         <div>
-          <div class="flex justify-between text-[13px] font-semibold text-slate-700 mb-1.5">
-            <label for="sim-freq">Quantas vezes por semana o caminhão coleta?</label>
-            <span id="sim-freq-val" class="text-civic-700">3x / semana</span>
+          <div class="flex justify-between items-baseline gap-2 mb-2">
+            <label for="sim-freq" class="text-[13px] font-medium text-ink">Frequência semanal do caminhão</label>
+            <span id="sim-freq-val" class="text-xs font-semibold text-forest">3x / semana</span>
           </div>
-          <input id="sim-freq" type="range" min="1" max="6" step="1" value="3" class="w-full civic-slider" />
+          <input id="sim-freq" type="range" min="1" max="6" step="1" value="3" class="w-full editorial-slider" />
         </div>
         <div>
-          <div class="flex justify-between text-[13px] font-semibold text-slate-700 mb-1.5">
-            <label for="sim-eco">Quantos novos Ecopontos (2.500 L) instalar?</label>
-            <span id="sim-eco-val" class="text-civic-700">+8 Ecopontos</span>
+          <div class="flex justify-between items-baseline gap-2 mb-2">
+            <label for="sim-eco" class="text-[13px] font-medium text-ink">Novos Ecopontos (2.500 L)</label>
+            <span id="sim-eco-val" class="text-xs font-semibold text-forest">+8 Ecopontos</span>
           </div>
-          <input id="sim-eco" type="range" min="0" max="30" step="1" value="8" class="w-full civic-slider" />
+          <input id="sim-eco" type="range" min="0" max="30" step="1" value="8" class="w-full editorial-slider" />
         </div>
       </div>
 
-      <div id="sim-summary-banner" class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-[15px] text-emerald-950 leading-relaxed">
+      <div id="sim-summary-banner" class="bg-forest-soft border border-forest/20 rounded-xl p-5 text-[15px] text-ink leading-relaxed">
         Calculando cenário...
       </div>
 
       <div id="sim-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-      <div class="pt-2 space-y-3">
-        <h3 class="font-display font-bold text-base text-slate-900">Mapa dos 8 novos Ecopontos sugeridos por inteligência artificial</h3>
-        <div id="expansion-map" class="w-full h-80 rounded-xl border border-slate-200 z-0"></div>
+      <div class="space-y-3 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-xl font-bold text-ink">Localização sugerida para os 8 primeiros novos Ecopontos</h3>
+          <span class="rounded-full bg-slate-blue-soft text-slate-blue px-3 py-1 text-xs font-medium">Círculos azuis = novos pontos prioritários</span>
+        </div>
+        <div id="expansion-map" class="w-full h-80 border border-hairline rounded-2xl overflow-hidden z-0"></div>
       </div>
     </section>
 
-    <!-- Accordions recolhidos: Auditoria Técnica + Glossário -->
+    <!-- Accordions recolhidos -->
     <section class="space-y-3">
-      <details class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-3 text-[15px] font-semibold text-slate-900 hover:bg-slate-50 transition-colors">
+      <details class="bg-surface border border-hairline rounded-xl overflow-hidden">
+        <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-3 text-sm font-semibold text-ink hover:bg-paper/60 transition-colors">
           <span>Para técnicos e gestores: auditoria de divergências (EBMA vs. Relatório FIPE 2024)</span>
-          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 accordion-chevron transition-transform"></i>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-muted accordion-chevron transition-transform" stroke-width="1.75"></i>
         </summary>
-        <div class="px-5 pb-5 border-t border-slate-100 pt-4 overflow-x-auto">
+        <div class="px-5 pb-5 border-t border-hairline pt-4 overflow-x-auto">
           <table class="w-full text-left text-[13px] border-collapse">
             <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2 pr-3 font-semibold">Referência FIPE</th>
-                <th class="py-2 pr-3 font-semibold">Registrado no Relatório</th>
-                <th class="py-2 pr-3 font-semibold">Auditoria Técnica (EBMA)</th>
-                <th class="py-2 font-semibold">Impacto no Planejamento</th>
+              <tr class="border-b border-hairline text-xs font-semibold text-muted">
+                <th class="py-2 pr-3">Referência FIPE</th>
+                <th class="py-2 pr-3">Registrado no Relatório</th>
+                <th class="py-2 pr-3">Auditoria Técnica (EBMA)</th>
+                <th class="py-2">Impacto</th>
               </tr>
             </thead>
-            <tbody id="discrepancies-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            <tbody id="discrepancies-tbody" class="divide-y divide-hairline text-ink"></tbody>
           </table>
         </div>
       </details>
 
-      <details class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-3 text-[15px] font-semibold text-slate-900 hover:bg-slate-50 transition-colors">
-          <span>Entenda as siglas (PEV, Ecoponto, PMGIRS, ICMS Ecológico, CadÚnico)</span>
-          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 accordion-chevron transition-transform"></i>
+      <details class="bg-surface border border-hairline rounded-xl overflow-hidden">
+        <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-3 text-sm font-semibold text-ink hover:bg-paper/60 transition-colors">
+          <span>Entenda as siglas (PEV, Ecoponto, PMGIRS, UTP, ICMS Ecológico)</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-muted accordion-chevron transition-transform" stroke-width="1.75"></i>
         </summary>
-        <div class="px-5 pb-5 border-t border-slate-100 pt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px] text-slate-600 leading-relaxed">
-          <div><strong class="text-slate-900">PEV (Ponto de Entrega Voluntária):</strong> Contêiner menor de 1.000 litros instalado nas ruas para recicláveis secos.</div>
-          <div><strong class="text-slate-900">Ecoponto:</strong> Contêiner estruturado de 2.500 litros instalado nas principais praças da cidade.</div>
-          <div><strong class="text-slate-900">PMGIRS:</strong> Plano Municipal de Gestão Integrada de Resíduos Sólidos com metas oficiais de reciclagem.</div>
-          <div><strong class="text-slate-900">ICMS Ecológico:</strong> Lei estadual (RJ 5.100/2007) que repassa verba extra a municípios que avançam em conservação e coleta seletiva.</div>
-          <div><strong class="text-slate-900">EBMA e FIPE:</strong> Concessionária local de limpeza urbana e fundação autora do diagnóstico técnico de 2024.</div>
-          <div><strong class="text-slate-900">CadÚnico:</strong> Registro oficial onde estão cadastradas as 84 famílias de catadores de materiais recicláveis de Nova Friburgo.</div>
+        <div class="px-5 pb-5 border-t border-hairline pt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px] text-muted leading-relaxed">
+          <div><strong class="text-ink font-semibold">PEV (Ponto de Entrega Voluntária):</strong> Contêiner de 1.000 litros instalado nas ruas para recicláveis secos.</div>
+          <div><strong class="text-ink font-semibold">Ecoponto:</strong> Contêiner estruturado de 2.500 litros instalado nas principais praças públicas.</div>
+          <div><strong class="text-ink font-semibold">PMGIRS:</strong> Plano Municipal de Gestão Integrada de Resíduos Sólidos com metas oficiais de reciclagem.</div>
+          <div><strong class="text-ink font-semibold">UTP (Unidade Territorial de Planejamento):</strong> Divisão do território pelas bacias dos rios Bengalas, Macaé e Grande.</div>
+          <div><strong class="text-ink font-semibold">ICMS Ecológico:</strong> Lei estadual (RJ 5.100/2007) que repassa verba adicional a cidades que avançam em conservação e coleta seletiva.</div>
+          <div><strong class="text-ink font-semibold">EBMA, FIPE e CadÚnico:</strong> Concessionária local de limpeza urbana, fundação autora do relatório 2024 e cadastro oficial das 84 famílias de catadores.</div>
         </div>
       </details>
     </section>
   </main>
 
-  <footer class="border-t border-slate-200 bg-white py-8 px-4 sm:px-6 text-[13px] text-slate-500">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <span>Observatório independente de educação ambiental e controle social de Nova Friburgo (não aciona coleta da Prefeitura/EBMA).</span>
-      <a href="/" class="font-semibold text-civic-700 hover:text-civic-800">Voltar para a busca de resíduos</a>
+  <footer class="bg-ink text-band py-10 px-4 sm:px-6 text-sm">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <span class="text-band/85">Observatório independente de educação ambiental e controle social de Nova Friburgo (não aciona coleta da Prefeitura ou da EBMA).</span>
+      <a href="/" class="px-4 py-2 rounded-full border border-band/40 text-surface hover:bg-surface hover:text-ink text-xs font-semibold shrink-0 transition-colors">Voltar ao guia →</a>
     </div>
   </footer>
 
